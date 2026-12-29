@@ -91,7 +91,7 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
 // ---------- 0. Anchor ----------
 {
   const fresh = createFreshGameState();
-  check('anchor: fresh satisfaction is exactly 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction is exactly 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- A. explainFoodShortage: the computed root, per configuration ----------
@@ -122,11 +122,14 @@ function spend(state: GameState, citizens: Citizen[], staffed: Set<string>): Cit
 let transportStats: CitizenSpendingResult['lastMonthStats'] | null = null;
 let producerStats: CitizenSpendingResult['lastMonthStats'] | null = null;
 {
-  // Transport: shop stands staffed, warehouse holds crops, shelf empty.
+  // Transport: private shop stands staffed, warehouse holds crops,
+  // shelf empty, and the owner cannot pay the wholesale restock —
+  // a crown shelf would restock from the warehouse by current law.
   let s = createFreshGameState();
   const shop = placeBuildings(s, ['shop']).get('shop')!;
   s = { ...s, gold: 1000, warehouse: { ...s.warehouse, crops: 40, fish: 0, fruit: 0, lamb: 0, beef: 0, bread: 0, wheat: 0 } };
-  const solo = mkCitizen(s, { wealth: 100, householdId: 8181 });
+  const solo = mkCitizen(s, { wealth: 0, householdId: 8181 });
+  shop.privateOwnerId = solo.id;
   const res = spend(s, [solo], new Set([makeSlotKey(shop.id, 0)]));
   transportStats = res.lastMonthStats;
   const causes = res.lastMonthStats.foodShortageCauses ?? [];
