@@ -869,7 +869,7 @@ export function waitingRetrySeconds(id: number, gameDay: number): number {
  * quarter rate = up to 28s standing in the statue window.
  * Talk is 7s; blocked approach now drains at half rate, so
  * the pair parts within 14s and milling resumes. */
-export function conversationTalkSeconds(): number { return 7; }
+export function conversationTalkSeconds(): number { return 5; } // V3.3072 remeasure moving48.3 statue17.8: shorter talk, milling resumes sooner
 export function campDwellSeconds(unit: number): number {
   const u = Number.isFinite(unit) ? Math.min(1, Math.max(0, unit)) : 0.5;
   return 5 + u * 9;
@@ -3201,7 +3201,7 @@ export class PeopleAgentsManager {
       } else if (partner !== undefined) {
         // Blocked approach must still end: slow drain caps a
         // never-arriving pair instead of standing statue-still.
-        a.conversationTimer -= dt * 0.5; // V3.3058 blocked approach parts within 14s
+        a.conversationTimer -= dt; // V3.3072 blocked approach parts within talk window
       }
       if (!valid || a.conversationTimer <= 0) {
         if (partner && partner.conversationPartnerId === a.id) {
