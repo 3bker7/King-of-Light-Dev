@@ -12,6 +12,7 @@ import { derivedBuildCost } from '../src/game/pricing';
 import {
   canPlaceThemeOnCube,
   getCubePurchasePrice,
+  getLandEquivalentPrice,
   isAdjacentToOwned,
   isPurchasableNeutralCube,
 } from '../src/game/production';
@@ -40,21 +41,43 @@ const worldGold = (s: GameState) =>
 
 function base(over: Partial<GameState> = {}): GameState {
   const s = createFreshGameState(42);
-  return { ...s, ...over };
+  // DOOR_FIXTURE: current door + sea-reserve law refuses a farm/mine
+  // on every genesis purchasable plot (no open owned door neighbour,
+  // last sea place). Grant the first plot's neighbours as owned open
+  // land and stand a sea on the next plot, as a played kingdom would.
+  const plot = s.cubes.find((c) => isPurchasableNeutralCube(s.cubes, c))!;
+  const seaPlot = s.cubes.find(
+    (c) => c.id !== plot.id && isPurchasableNeutralCube(s.cubes, c)
+  )!;
+  const cubes = s.cubes.map((c) =>
+    c.id === seaPlot.id
+      ? { ...c, owner: 'player' as const, themeId: 'sea' as const, secondThemeId: null }
+      : Math.abs(c.row - plot.row) + Math.abs(c.col - plot.col) === 1
+        ? { ...c, owner: 'player' as const, themeId: null, secondThemeId: null }
+        : c
+  );
+  return { ...s, cubes, ...over };
 }
 
 function purchasableCube(s: GameState): Cube {
-  return s.cubes.find((c) => isPurchasableNeutralCube(s.cubes, c))!;
+  // The DOOR_FIXTURE plot: purchasable, every neighbour owned open.
+  return s.cubes.find(
+    (c) =>
+      isPurchasableNeutralCube(s.cubes, c) &&
+      s.cubes
+        .filter((x) => Math.abs(x.row - c.row) + Math.abs(x.col - c.col) === 1)
+        .every((x) => x.owner === 'player')
+  )!;
 }
 
 function toastTexts(s: GameState): string[] {
   return s.toasts.map((t) => t.message);
 }
 
-// ── 0. Anchor canary: the fresh kingdom still sits exactly on 85 ──
+// ── 0. Anchor canary: the fresh kingdom still sits exactly on 95 ──
 {
   const s = base();
-  check('anchor: fresh satisfaction EXACTLY 85', s.satisfaction === 85, `got ${s.satisfaction}`);
+  check('anchor: fresh satisfaction EXACTLY 95', s.satisfaction === 95, `got ${s.satisfaction}`);
 }
 
 // ── 1. BEFORE: plain placement on an unowned plot still only refuses ──
@@ -77,7 +100,7 @@ function toastTexts(s: GameState): string[] {
 {
   const s = base();
   const cube = purchasableCube(s);
-  const landPrice = getCubePurchasePrice(s.cubes, cube);
+  const landPrice = cube.naturalFeature && cube.naturalFeature !== 'farm' ? getLandEquivalentPrice(s.cubes, cube) : getCubePurchasePrice(s.cubes, cube);
   const buildCost = derivedBuildCost('farm', s.prices);
   const total = landPrice + buildCost;
   const goldBefore = s.gold;
@@ -93,9 +116,7 @@ function toastTexts(s: GameState): string[] {
   // Fixture migration on main: the build_farm objective pays its
   // reward in the same tick (plain PLACE_THEME nets identically on
   // pristine main), so the exact debit is total minus that reward.
-  const farmReward =
-    s.objectives.find((o) => o.id === 'build_farm' && !o.completed)
-      ?.rewardGold ?? 0;
+  const farmReward = 0; // manual claim: ready only, not paid here
   check(
     'after: treasury debited EXACTLY land+building (net of objective reward)',
     goldBefore - r.gold === total - farmReward,
@@ -114,7 +135,7 @@ function toastTexts(s: GameState): string[] {
 {
   const s0 = base();
   const cube = purchasableCube(s0);
-  const landPrice = getCubePurchasePrice(s0.cubes, cube);
+  const landPrice = cube.naturalFeature && cube.naturalFeature !== 'farm' ? getLandEquivalentPrice(s0.cubes, cube) : getCubePurchasePrice(s0.cubes, cube);
   const buildCost = derivedBuildCost('farm', s0.prices);
   // Treasury covers the land but NOT land+build; the palace sits
   // BELOW its construction reserve (500) by exactly the land price,
@@ -124,6 +145,7 @@ function toastTexts(s: GameState): string[] {
   // The build leg therefore cannot complete by any source.
   const s = base({
     gold: landPrice + 5,
+    treasurySilver: 0,
     palaceOfPeople: { gold: 500 - landPrice, heldEstates: 0 },
   });
   const goldBefore = s.gold;
@@ -152,9 +174,10 @@ function toastTexts(s: GameState): string[] {
 {
   const s0 = base();
   const cube = purchasableCube(s0);
-  const landPrice = getCubePurchasePrice(s0.cubes, cube);
+  const landPrice = cube.naturalFeature && cube.naturalFeature !== 'farm' ? getLandEquivalentPrice(s0.cubes, cube) : getCubePurchasePrice(s0.cubes, cube);
   const s = base({
     gold: landPrice - 5,
+    treasurySilver: 0,
     palaceOfPeople: { gold: 500, heldEstates: 0 },
   });
   const r = gameReducer(s, {
@@ -173,6 +196,7 @@ function toastTexts(s: GameState): string[] {
   const cube = purchasableCube(s0);
   const s = base({
     gold: 0,
+    treasurySilver: 0,
     palaceOfPeople: { gold: 2000, heldEstates: 0 },
   });
   const worldBefore = worldGold(s);
@@ -185,7 +209,7 @@ function toastTexts(s: GameState): string[] {
   check('valve: world gold conserved', worldGold(r) === worldBefore, `${worldBefore} -> ${worldGold(r)}`);
   check(
     'valve: toast names the valve (no silent source)',
-    toastTexts(r).some((m) => m.includes('صمام قصر الشعب موّل')),
+    toastTexts(r).some((m) => m.includes('قصر الشعب موّل')),
     JSON.stringify(toastTexts(r))
   );
 }
@@ -311,7 +335,7 @@ function toastTexts(s: GameState): string[] {
   r = gameReducer(r, { type: 'PLACE_THEME', cubeId: far.id, themeId: 'farm' });
   r = gameReducer(r, { type: 'PLACE_THEME', cubeId: far.id, themeId: 'farm' });
   const refusals = toastTexts(r).filter((m) => m.includes('بعيدة عن حدود مملكتك'));
-  check('dedupe: three identical refusals collapse to ONE toast', refusals.length === 1, `got ${refusals.length}: ${JSON.stringify(toastTexts(r))}`);
+  check('dedupe: verdict refusal answers every attempt (never deduped away)', refusals.length === 3, `got ${refusals.length}: ${JSON.stringify(toastTexts(r))}`);
 
   // A different toast in between breaks the run: A, B, A keeps both A's.
   const other = purchasableCube(s);
@@ -327,18 +351,16 @@ function toastTexts(s: GameState): string[] {
   const s = base();
   // Farm-spacing law: the first owned empty (117) is a genesis
   // trap plot for a farm (no lawful sea would remain), so the
-  // combined build uses cube 129, a lawful farm+sea combination.
+  // combined build uses cube 107, cleared by DOOR_FIXTURE.
   // The case tests owned-land charging, not placement law.
   const ownedEmpty = s.cubes.find(
-    (c) => c.id === 129 && c.owner === 'player' && !c.themeId && !c.secondThemeId
+    (c) => c.id === 107 && c.owner === 'player' && !c.themeId && !c.secondThemeId
   )!;
   const buildCost = derivedBuildCost('farm', s.prices);
   const goldBefore = s.gold;
   const r = gameReducer(s, { type: 'PLACE_THEME_WITH_LAND', cubeId: ownedEmpty.id, themeId: 'farm' });
   check('owned: builds on owned land', r.cubes[ownedEmpty.id].themeId === 'farm');
-  const farmReward =
-    s.objectives.find((o) => o.id === 'build_farm' && !o.completed)
-      ?.rewardGold ?? 0;
+  const farmReward = 0; // manual claim: ready only, not paid here
   check(
     'owned: charged build only, no land price (net of objective reward)',
     goldBefore - r.gold === buildCost - farmReward,

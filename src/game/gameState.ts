@@ -5328,13 +5328,14 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           `${STRINGS.toasts.landAndBuildPurchased(
             STRINGS.themes[action.themeId].name,
             landPrice + buildCost
-          )} في أرض (${cube.row + 1}،${cube.col + 1})`,
+          )} في أرض (${cube.row + 1}،${cube.col + 1})` +
+            // Funding source rides the success toast itself: as a
+            // separate info toast the cap evicted it behind the
+            // objective toasts, hiding who paid (silent source).
+            (fundingNote ? `\n${fundingNote}` : ''),
           'success', undefined, 'action-success'
         )
       );
-      if (fundingNote) {
-        successToasts.push(createToast(fundingNote, 'info'));
-      }
 
       const updated: GameState = {
         ...baseState,
