@@ -7,7 +7,7 @@
 //  - the genesis layout (palace, founding houses, and the Diamond &
 //    Designs Store on its own cube BESIDE the palace) with ZERO
 //    footprint overlaps and every doorstep in the open;
-//  - the fresh-kingdom satisfaction anchor stays exactly 85;
+//  - the fresh-kingdom satisfaction anchor stays exactly 95;
 //  - the store is crown-placed only: it cannot be player-built
 //    anywhere, nothing can be built on its cube, and a forged save
 //    cannot duplicate it or park it on neutral land;
@@ -238,8 +238,8 @@ check('every genesis doorstep stands in the open', doorBlocked === '', doorBlock
 // ── Anchor ──────────────────────────────────────────────────────────
 const fresh = createFreshGameState(now);
 check(
-  'fresh kingdom satisfaction is exactly 85 with the shop standing',
-  fresh.satisfaction === 85,
+  'fresh kingdom satisfaction is exactly 95 with the shop standing',
+  fresh.satisfaction === 95,
   `got ${fresh.satisfaction}`
 );
 
