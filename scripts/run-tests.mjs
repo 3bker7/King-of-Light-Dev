@@ -2534,6 +2534,7 @@ export const CURATED = [
   'tests/v32999-private-orders-unpromote-test.ts',
   'tests/v33000-farm-statue-mill-test.ts',
   'tests/v33001-work-decision-test.ts',
+  'tests/v33002-advisor-panel-cap-test.ts',
   'tests/perf-merge-test.ts',
   'tests/perf-deep-test.ts',
   'tests/people-version-test.ts',
