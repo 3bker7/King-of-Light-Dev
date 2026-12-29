@@ -1,6 +1,6 @@
 {
- "version": "V3.3065",
- "digest": "f17cc4716640c8175dc11e3f06d0214735c03be694130ed0f61f06b2de8b71ac",
+ "version": "V3.3066",
+ "digest": "dd1d356f84effe88e23758dc424634e5d476d2eeb66442d2ac885fa3a5f2a6aa",
  "files": [
   {
    "path": "index.html",
@@ -1648,8 +1648,8 @@
   },
   {
    "path": "src/game/health.ts",
-   "sha256": "7d1f5c750632145b2e24d829fc5fe310c97e1781417ce1dded8181345444a534",
-   "size": 59290,
+   "sha256": "20ee65dcfee5d4b266573eb7970eb24caea7040322086cc62eeafce8479de70d",
+   "size": 60138,
    "class": "src"
   },
   {
@@ -1948,8 +1948,8 @@
   },
   {
    "path": "src/game/monthlyProcessor.ts",
-   "sha256": "e4d0e71fbcfcef0f6851ac2728a987a17bb2f6393adfacbcd50f60c570e41be3",
-   "size": 130300,
+   "sha256": "43464043cc85ccd2c9ef5e82ba14476156f6ec84c6ea1a4e9110244ef64ac038",
+   "size": 130331,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "69b603c3d90f739586153168bee921a1b817b4b7c368bf9ffb9b95ff7a58fe93",
+   "sha256": "653f734201eaafcfe2f159a0ca595bc39f49f9c1b858c209ccda28c1f83a9f6c",
    "size": 15543,
    "class": "src"
   },

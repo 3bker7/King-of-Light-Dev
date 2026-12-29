@@ -862,6 +862,7 @@ export function runMonthlyProcessor(
       day: input.day,
       health,
       prices: input.prices,
+      level: input.level ?? 1,
     },
     nextTotalMonths,
     healthStaffing.staffedSlots,

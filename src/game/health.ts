@@ -987,6 +987,12 @@ export interface HealthPassSlice {
    * (price index 1), so legacy callers keep bit-for-bit behaviour.
    */
   prices?: PriceMap;
+  /** Ahmed law 2026-12-29: no disease appears at level 1;
+   *  onset starts at level 2 (clinic path open), from real
+   *  recorded causes only. Absent = legacy level-2 behaviour
+   *  for direct unit callers; monthlyProcessor always passes
+   *  the real kingdom level. */
+  level?: number;
 }
 
 export interface HealthMonthStats {
@@ -1060,9 +1066,14 @@ export function runHealthPass<S extends HealthPassSlice>(
   // moves wealth, so mutating illness on a citizen reference would
   // silently write to a stale object. Illness and memories are applied
   // onto the final citizen objects in one fold at the end.
+  const diseaseLawLevel = Number.isFinite(input.level)
+    ? Math.trunc(input.level as number) : 2;
+  const diseaseAllowed = diseaseLawLevel >= 2;
   const illnessById = new Map<number, CitizenIllness>();
   for (const c of input.citizens) {
-    if (c.illness) illnessById.set(c.id, { ...c.illness });
+    // Level 1: disease does not appear at all (Ahmed
+    // 2026-12-29) — no onset, no carried face, no effect.
+    if (c.illness && diseaseAllowed) illnessById.set(c.id, { ...c.illness });
   }
   const illAtStart = new Map<number, CitizenIllness>();
   for (const [id, ill] of illnessById) illAtStart.set(id, ill);
@@ -1408,6 +1419,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     diseaseId: DiseaseId,
     origin: IllnessOrigin
   ) => {
+    if (!diseaseAllowed) return;
     illnessById.set(citizenId, {
       diseaseId,
       contractedMonth: T,
@@ -1455,11 +1467,13 @@ export function runHealthPass<S extends HealthPassSlice>(
         continue;
       }
     }
-    // (d) Heat fever — the desert itself; outdoor heavy work doubles it.
+    // (d) Heat fever — recorded cause only: outdoor heavy work
+    // in the desert heat (Ahmed 2026-12-29: causes, not chance).
     {
-      let p = 0.008;
-      if (c.jobThemeId !== null && workingIds.has(c.id) && HEAVY_JOB_THEMES.has(c.jobThemeId)) p *= 2.5;
-      if (roll(rng) < p * susc) {
+      const heavyOutdoor = c.jobThemeId !== null && workingIds.has(c.id) &&
+        HEAVY_JOB_THEMES.has(c.jobThemeId);
+      let p = heavyOutdoor ? 0.02 : 0;
+      if (p > 0 && roll(rng) < p * susc) {
         contract(c.id, 'heat_fever', 'environment');
         continue;
       }
@@ -1467,7 +1481,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     // (e) Flu — age-bent environmental exposure (household spread is
     // the contagion step below; this is the outside spark).
     {
-      let p = 0.012 * susc * crowding;
+      let p = crowding > 1 ? 0.012 * susc * crowding : 0; // exposure cause: crowding/unsheltered
       if (age >= 60 || age < 6) p *= 1.5;
       if (roll(rng) < p) {
         contract(c.id, 'flu', 'environment');
@@ -1476,7 +1490,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     }
     // (f) Common cold — the mildest spark.
     {
-      const p = 0.03 * susc * crowding;
+      const p = crowding > 1 ? 0.03 * susc * crowding : 0; // exposure cause only
       if (roll(rng) < p) {
         contract(c.id, 'common_cold', 'environment');
         continue;
@@ -1484,7 +1498,7 @@ export function runHealthPass<S extends HealthPassSlice>(
     }
     // (g) Pneumonia as a direct spark — rare, elder/child-bent.
     {
-      let p = 0.002 * susc;
+      let p = crowding > 1 ? 0.002 * susc : 0; // exposure cause only
       if (age >= 60 || age < 6) p *= 2;
       if (roll(rng) < p) {
         contract(c.id, 'pneumonia', 'environment');
