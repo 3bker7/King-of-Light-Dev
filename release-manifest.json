@@ -1,6 +1,6 @@
 {
- "version": "V3.3009",
- "digest": "cbf0dcc7e0c55f30f66e95eda31df329d70665d273db10f5cbecfe776f85d3ee",
+ "version": "V3.3010",
+ "digest": "1b3a0ab874f3b4c3aba3268a9dc26972ef7ab0e7dca5ecfc4cdce359c7b1ba90",
  "files": [
   {
    "path": "index.html",
@@ -250,8 +250,8 @@
   },
   {
    "path": "src/ai/noor-brain/Decide.ts",
-   "sha256": "f00ea01b3ef68650003cf7c3d5525cec9ee140214cdd4958dd2261602ce445fc",
-   "size": 10391,
+   "sha256": "6ab0624678de8eae61bb969fc567988111046cd54405677548dc525c9422f01c",
+   "size": 11461,
    "class": "src"
   },
   {
@@ -958,8 +958,8 @@
   },
   {
    "path": "src/components/AdvisorOverlay.tsx",
-   "sha256": "f6a4692bb70438b3a93575a4a7f8f2bd2787e1c6690f65bf8dd83838170bbd96",
-   "size": 87169,
+   "sha256": "2a6cc289d31c40db751a36362af02c874b4f645d4dbf1270495314f0341a8bf1",
+   "size": 87180,
    "class": "src"
   },
   {
@@ -1162,8 +1162,8 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "43cca560a14fc0bddf739a167197622ffb7de99efc3bb473e6e7cb0a56601040",
-   "size": 80860,
+   "sha256": "ee70a9b8b7bab53f38e5c7246dcae2826ebd68b9a3be43f7b6e9e436f052a4d4",
+   "size": 80866,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a86161773edb7f49a8622f28ed124bccaa566aa1788876ec07627b27deeaee34",
+   "sha256": "b80e2bda36fd896bba527fb95e4dfb741d31f02bc7ff0664009450c07c52d359",
    "size": 15543,
    "class": "src"
   },

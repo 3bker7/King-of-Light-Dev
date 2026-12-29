@@ -2542,6 +2542,7 @@ export const CURATED = [
   'tests/v33007-social-decision-test.ts',
   'tests/v33008-registry-update-test.ts',
   'tests/v33009-farm-mill-clearance-test.ts',
+  'tests/v33010-learning-decision-test.ts',
   'tests/system-notices-test.ts',
   'tests/signout-error-test.ts',
   'tests/silver-prices-test.ts',

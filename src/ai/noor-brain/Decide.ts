@@ -267,3 +267,28 @@ export function socialDecision(
   const top = scoreActions(citizen, places)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Learning: a rested, fed citizen chooses a feasible affordable
+ *  lesson; critical hunger/thirst/energy/safety come first.
+ *  Deterministic, never on invented money. */
+export function learningDecision(
+  citizen: CitizenState, lessons: readonly OfferedAction[],
+): ScoredAction | null {
+  if (NEED_KEYS.some((k) => k !== 'belonging' &&
+      clamp01(citizen.needs[k] ?? 0) >= 0.8)) return null;
+  if (clamp01(citizen.needs.energy ?? 0) >= 0.6) return null;
+  const top = scoreActions(citizen, lessons)[0];
+  return top && top.score > 0 ? top : null;
+}
+
+/** Family: real belonging urgency (>=0.4) visits family at a
+ *  feasible affordable place, never ahead of a critical need. */
+export function familyDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (NEED_KEYS.some((k) => k !== 'belonging' &&
+      clamp01(citizen.needs[k] ?? 0) >= 0.8)) return null;
+  if (clamp01(citizen.needs.belonging ?? 0) < 0.4) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
