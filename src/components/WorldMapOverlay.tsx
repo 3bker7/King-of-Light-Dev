@@ -457,7 +457,7 @@ export function WorldMapOverlay({
         aria-modal="true"
         aria-label="خريطة العالم"
         onClick={(e) => e.stopPropagation()}
-        data-ui="worldmap-panel" className="game-panel w-full max-w-[700px] max-h-[78dvh] max-lg:max-h-[calc(100dvh-152px)] flex flex-col overflow-hidden"
+        data-ui="worldmap-panel" className="game-panel w-full max-w-[700px] max-h-[min(78dvh,calc(100dvh-152px))] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div data-ui="worldmap-hero" className="game-hero m-2 mb-0 max-lg:landscape:mt-0 flex items-center justify-between px-4 py-3 max-lg:landscape:py-0 shrink-0 panel-pinned-header">
