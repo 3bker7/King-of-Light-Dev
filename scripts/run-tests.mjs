@@ -2548,6 +2548,8 @@ export const CURATED = [
   'tests/v33013-registry-batch-test.ts',
   'tests/v33014-family-decision-test.ts',
   'tests/v33015-side-menu-cap-test.ts',
+  'tests/v33016-trace-promote-test.ts',
+  'tests/trace-recorder-test.ts',
   'tests/touch-buildings-update-test.ts',
   'tests/system-notices-test.ts',
   'tests/signout-error-test.ts',

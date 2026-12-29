@@ -3,7 +3,7 @@
 //
 // Proves the recorder's hard invariants:
 //  A. Unit level (fast, no sim): king-view summary reads the fresh-game
-//     anchor (satisfaction exactly 85); dispatch counts executions
+//     anchor (satisfaction exactly 95); dispatch counts executions
 //     independently of records; a throwing sink drops records, never
 //     the run; pre-poisoned records cannot alter a dispatch result.
 //  B. Battery level (subprocess runs of trace-recorder-battery.ts):
@@ -40,7 +40,7 @@ const KNOWN_ACTIONS = ['SET_TAX_POLICY', 'BUY_MATERIALS', 'BUY_CUBES_BULK', 'PLA
 {
   const fresh = createFreshGameState(2002);
   const view = summarizeKingView(fresh);
-  check('A1 fresh-state king view: satisfaction anchor exactly 85', view.satisfaction === 85, `got ${view.satisfaction}`);
+  check('A1 fresh-state king view: satisfaction anchor exactly 95', view.satisfaction === 95, `got ${view.satisfaction}`);
   check('A2 fresh-state king view: basket index 100 at genesis anchors', view.basket === 100, `got ${view.basket}`);
   check('A3 fresh-state king view: all numeric fields finite',
     [view.treasuryGold, view.worldGold, view.population, view.foodTotal].every(Number.isFinite));
@@ -60,7 +60,7 @@ const KNOWN_ACTIONS = ['SET_TAX_POLICY', 'BUY_MATERIALS', 'BUY_CUBES_BULK', 'PLA
   check('A7 ON: exactly one record for one dispatch', on.records.length === 1 && on.executedCount === 1 && on.droppedCount === 0);
   const rec = on.records[0];
   check('A8 ON: record carries before/after + reason',
-    rec.before.satisfaction === 85 && rec.after.treasuryGold === s2.gold && rec.reason === 'unit tax' && rec.seq === 1);
+    rec.before.satisfaction === 95 && rec.after.treasuryGold === s2.gold && rec.reason === 'unit tax' && rec.seq === 1);
   check('A9 ON: no-op dispatch recorded as accepted=false',
     (() => {
       const r2 = new DecisionTraceRecorder(true);
