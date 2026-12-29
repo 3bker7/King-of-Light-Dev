@@ -68,14 +68,17 @@ high = gameReducer(high, { type: 'CHOOSE_PERSONAL_GOAL', category: highChoice.ca
 const target = high.personalGoal!.chosen!.target;
 high = { ...high, gold: target + 1000, satisfaction: 100, reputation: 100, population: target + 1000 };
 high = gameReducer(high, { type: 'TOGGLE_MUTE' });
-check('completion opens next infinite level', high.personalGoal?.level === 100
+check('completion waits manual claim', high.personalGoal?.level === 99
+  && high.personalGoal?.readyClaim === true, JSON.stringify(high.personalGoal));
+high = gameReducer(high, { type: 'CLAIM_PERSONAL_GOAL_REWARD' });
+check('claim opens next infinite level', high.personalGoal?.level === 99 && (high.personalGoal?.xp ?? 0) > 0
   && high.personalGoal?.chosen === null, JSON.stringify(high.personalGoal));
-check('choices still generated at level 100', personalGoalChoices(high).length === 4);
+check('choices still generated at high level', personalGoalChoices(high).length === 4);
 
 // Save/load compatible and forged values bounded.
 const saved = serializeGameState(high, 1_700_000_100_000);
 const loaded = hydrateGameState(saved);
-check('personal level survives save/load', loaded.personalGoal?.level === 100);
+check('personal level survives save/load', loaded.personalGoal?.level === 99);
 const forged = sanitizePersonalGoalState({
   level: 1e12, completed: 1e12, deferred: 'yes',
   chosen: { category: 'economy', target: 1e12, baseline: -5, labelAr: 'x'.repeat(500) },
