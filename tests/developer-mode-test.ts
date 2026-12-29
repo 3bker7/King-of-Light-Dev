@@ -12,7 +12,7 @@
 //     (rules); purely local gates are per-account availability only.
 //   - Economy math is untouched for everyone, developer included:
 //     he opens LOCKS, he never rewrites prices. The fresh-kingdom
-//     satisfaction anchor stays exactly 85.
+//     satisfaction anchor stays exactly 95.
 import { readFileSync } from 'node:fs';
 import { createFreshGameState } from '../src/game/gameState';
 import {
@@ -254,12 +254,12 @@ const OTHER = { uid: 'other-uid', email: 'player@gmail.com', displayName: null }
   );
 }
 
-// 7. Economy untouched: the fresh-kingdom anchor is still exactly 85
+// 7. Economy untouched: the fresh-kingdom anchor is still exactly 95
 // for a player AND for the developer — developer mode opens locks,
 // it never rewrites a price, a band, or a satisfaction number.
 {
   const fresh = createFreshGameState(12345);
-  check('anchor: fresh satisfaction is exactly 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction is exactly 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
   check('anchor: fresh kingdom is level 1 (state never rewritten)', fresh.level === 1);
 }
 

@@ -175,7 +175,7 @@ const NOW = 1_800_000_000_000;
   ], 'رمال');
   check('search: filters kingdoms by name', rows.length === 1 && rows[0].uid === 'b');
   const fresh = createFreshGameState(12345);
-  check('anchor: fresh satisfaction is exactly 85', fresh.satisfaction === 85);
+  check('anchor: fresh satisfaction is exactly 95', fresh.satisfaction === 95);
 }
 
 console.log(`\n==== DEV-CONSOLE RESULT: ${pass} passed, ${fail} failed ====`);

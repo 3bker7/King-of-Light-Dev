@@ -2396,6 +2396,7 @@ export const CURATED = [
   'tests/v32930-close-visual-current-law-test.ts',
   'tests/v32931-class-current-law-test.ts',
   'tests/v32932-close-readiness-current-law-test.ts',
+  'tests/v32933-dev-anchors-current-law-test.ts',
 ];
 
 function allLegacy() {
