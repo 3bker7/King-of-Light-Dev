@@ -128,3 +128,9 @@
 - V3.3130 sample g: gold green; gemini-priorities 12/14, golden-save 46/4, guards-as-citizens 17/4, gold-meter named failing not promoted. Batch V3.3126-V3.3133: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3132 millingDecision ذكاء مواطنين مدمج. Batch V3.3126-V3.3133: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3134 farm remeasure after 4s talk moving 47.8 statue 19.2 overlap 19.2 frame 1.631 named 41/2; conversation talk 3s.
+- V3.3135 owner HUD province name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3136 owner night fog warm desert lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3137 quarryingDecision ذكاء مواطنين مدمج.
+- V3.3138 sample h: health/houses green; header-menus3 35/24 unlisted, honest-text 34/2 named failing not promoted. Batch V3.3134-V3.3141: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
