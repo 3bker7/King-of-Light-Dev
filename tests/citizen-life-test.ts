@@ -607,8 +607,8 @@ const seaCoordsOf = (cubes: Cube[]): AnchorPoint[] =>
     `adults=${adultRatios.length}`
   );
   check(
-    'A4 gait: phase advances WITH distance — adult phase-per-unit inside the V3.2749 calibrated band [3.9, 6.2]',
-    adultRatios.every((r) => r >= 3.9 && r <= 6.2),
+    'A4 gait: phase advances WITH distance — adult phase-per-unit inside the clip-cadence band [3.1, 4.05] (2pi/(1.7x1.04)=3.55 x stride 0.9-1.1)',
+    adultRatios.every((r) => r >= 3.1 && r <= 4.05),
     `ratios=${adultRatios.map((r) => r.toFixed(2)).join(',')}`
   );
   check(

@@ -3676,11 +3676,17 @@ export class PeopleAgentsManager {
           a.sepZ += ddz * dScale;
           a.group.position.x = a.x + a.sepX;
           a.group.position.z = a.z + a.sepZ;
-          if (sepDelta > 0) {
+          // V3.2959 gait cause: a walking agent's phase already
+          // follows his path distance; adding the lateral
+          // separation slide on top double-advanced it (measured
+          // up to ~1.9x clip cadence, feet churning). Only a
+          // standing body steps with its slide.
+          if (sepDelta > 0 && !me.moving) {
             a.walkPhase += sepDelta *
               gaitPhasePerUnit(a.role) * a.gaitStride;
             if (dt > 0 && sepDelta / dt > 0.12 &&
               a.state !== 'WORKING' &&
+              a.state !== 'ON_BREAK' &&
               a.conversationPartnerId === null)
               a.gaitBlend = Math.max(a.gaitBlend,
                 Math.min(0.85, sepDelta / dt / 1.8));
@@ -9059,6 +9065,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               a.group.rotation.y = turnToward(a.group.rotation.y, Math.atan2(dSpotX, dSpotZ), dt);
               this.swingLimbs(a.limbs, a.role, a.walkPhase, 0.55, 0.38, a.gaitAmp * a.gaitBlend);
             } else {
+              // V3.2959: limbs settle into the work pose —
+              // residual gaitBlend decays instead of staying
+              // raised for the whole shift.
+              a.gaitBlend = Math.max(0, a.gaitBlend - dt * 5);
               a.workPhase += dt * 5.0;
               const fieldPose = actionPose(
                 actionForRole(a.role, a.workSpot?.themeId), a.workPhase
@@ -9094,6 +9104,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           } else {
             // Doorstep themes face the building; fisher faces the water with casting-arm bob
             this.facePoint(a, a.activeFaceTarget, dt);
+            a.gaitBlend = Math.max(0, a.gaitBlend - dt * 5);
             a.workPhase += dt * 5.0;
             // V3.1248: every action has its own real animation —
             // dig/fish/hoe/saw/hammer/knead/serve, both arms,

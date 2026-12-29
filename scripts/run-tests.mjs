@@ -2474,6 +2474,8 @@ export const CURATED = [
   'tests/kingdom-divergence-test.ts',
   'tests/live-bourse-test.ts',
   'tests/v32958-curated-inheritance-kingdom-bourse-test.ts',
+  'tests/v32959-gait-settle-separation-test.ts',
+  'tests/citizen-life-test.ts',
 ];
 
 function allLegacy() {
