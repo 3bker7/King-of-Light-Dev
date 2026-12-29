@@ -36,3 +36,6 @@
 - V3.3018 farm statue TO_WORK arrival radius 0.6 مدمج ومرفوع؛ WAITING retry تقصير رُفض لحد إعادة التوجيه.
 - V3.3019 healthDecision ذكاء مواطنين مدمج.
 - V3.3020 لوحة مستشار 78dvh كل المقاسات.
+
+- V3.3023 commuteDecision مدمج.
+- عينة t مسماة: text-audit/time-speed-ladder/tools/treasury-alert فشل قديم باقٍ بعد مرساة 95، لم يُخفَ.
