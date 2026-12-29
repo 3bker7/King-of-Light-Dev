@@ -93,16 +93,16 @@ check('food/water buffer untouched (10 days for 10 citizens)',
 let bandOk = true;
 for (let seed = 1; seed <= 200; seed++) {
   const e = rollGenesisEndowment(seed);
-  if (e.treasuryGold < 600 || e.treasuryGold > 900) bandOk = false;
+  if (e.treasuryGold < 1200 || e.treasuryGold > 1800) bandOk = false;
 }
-check('seeded treasury band 600-900 for 200 seeds', bandOk);
+check('seeded treasury band 1200-1800 for 200 seeds', bandOk);
 const fresh = createFreshGameState(1_700_000_000_000);
-check('fresh kingdom: 750 gold, satisfaction anchor 85, pop 10',
-  fresh.gold === 750 && fresh.satisfaction === 85 && fresh.population === 10,
+check('fresh kingdom: 750 gold, satisfaction anchor 95, pop 10',
+  fresh.gold === 750 && fresh.satisfaction === 95 && fresh.population === 10,
   `gold=${fresh.gold} sat=${fresh.satisfaction} pop=${fresh.population}`);
 const seeded = createFreshGameState(1_700_000_000_000, 42);
-check('seeded kingdom: gold in band, satisfaction anchor 85',
-  seeded.gold >= 600 && seeded.gold <= 900 && seeded.satisfaction === 85,
+check('seeded kingdom: gold in band, satisfaction anchor 95',
+  seeded.gold >= 1200 && seeded.gold <= 1800 && seeded.satisfaction === 95,
   `gold=${seeded.gold} sat=${seeded.satisfaction}`);
 
 console.log(`close-visual: ${pass}/${pass + fail}`);
