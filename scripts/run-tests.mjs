@@ -2732,6 +2732,7 @@ export const CURATED = [
   'tests/v33184-night-fog-warm-lift3-test.ts',
   'tests/v33185-oil-decision-test.ts',
   'tests/v33186-sample-n-test.ts',
+  'tests/v33187-registry-3186-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
