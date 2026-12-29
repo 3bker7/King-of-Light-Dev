@@ -52,7 +52,7 @@ const overlay = readFileSync(
 check(overlay.includes('openTabRequest') && overlay.includes('setTab(openTabRequest.tab)'),
   'overlay switches to the requested tab');
 
-check(GAME_VERSION === 'V3.886', 'version is V3.886', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 886, 'version at least V3.886', GAME_VERSION);
 
 console.log(`\n==== V3.886 SEARCH MARKET TABS: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

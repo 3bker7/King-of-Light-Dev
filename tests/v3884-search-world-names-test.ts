@@ -45,7 +45,7 @@ check(app.includes("menuId === 'bourse'") &&
   app.includes('setBourseModalOpen(true)'),
   'search press opens bourse panel');
 
-check(GAME_VERSION === 'V3.884', 'version is V3.884', GAME_VERSION);
+check(Number(GAME_VERSION.replace('V3.','')) >= 884, 'version at least V3.884', GAME_VERSION);
 
 console.log(`\n==== V3.884 SEARCH WORLD NAMES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);
