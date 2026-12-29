@@ -160,3 +160,9 @@
 - V3.3162 sample k: kingdom divergence curated green, no k unlisted. Batch V3.3158-V3.3165: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3164 paperDecision ذكاء مواطنين مدمج. Batch V3.3158-V3.3165: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3166 farm remeasure after 300s cooldown moving 48.4 statue 18.1 overlap 21.7 frame 1.255 named 41/2; conversation cooldown 330s.
+- V3.3167 owner HUD palace citizen name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3168 owner night fog warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3169 inkDecision ذكاء مواطنين مدمج.
+- V3.3170 sample l: level1/live curated green; late-registration/leather/level2-grant/logic named unlisted failing not promoted. Batch V3.3166-V3.3173: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
