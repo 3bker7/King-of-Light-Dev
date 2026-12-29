@@ -316,6 +316,19 @@ export function marketDecision(
   return top && top.score > 0 ? top : null;
 }
 
+/** Repair: real safety urgency (>=0.4) fixes a feasible
+ *  affordable fault; critical hunger/thirst come first and
+ *  no repair happens on invented money. Deterministic. */
+export function repairDecision(
+  citizen: CitizenState, fixes: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.thirst ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.safety ?? 0) < 0.4) return null;
+  const top = scoreActions(citizen, fixes)[0];
+  return top && top.score > 0 ? top : null;
+}
+
 /** Commute: tired citizens pay for relief only with real
  *  money; rested citizens take the free feasible way. */
 export function commuteDecision(
