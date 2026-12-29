@@ -118,3 +118,5 @@
 - V3.3120 owner night sky horizon warm-dark readable not blue-grey, noon unchanged. No owner closure without Ahmed phone.
 - V3.3121 carpentryDecision ذكاء مواطنين مدمج.
 - V3.3122 sample f: family/flax/food/foundations/frame/fullscreen-first green; farm/free-space 20/11/fullscreen-mobile 62/10 named failing not promoted. Batch V3.3118-V3.3125: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3124 smithingDecision ذكاء مواطنين مدمج. Batch V3.3118-V3.3125: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
