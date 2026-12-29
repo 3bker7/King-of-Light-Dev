@@ -9664,7 +9664,10 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               // V3.86: a queue-held citizen is waiting by law, not
               // jammed; and a partial fallback route reroutes to
               // its ORIGINAL destination, never its bank waypoint.
-              if (net < 0.35 && destDist > 1.2 && a.rerouteCooldown <= 0
+              // V3.3026: arm just past the 0.6 arrival radius —
+              // at 1.2 a worker held by the step law near his
+              // destination could never reroute (statue en route).
+              if (net < 0.35 && destDist > 0.65 && a.rerouteCooldown <= 0
                 && dest && !this.bridgeQueueHold(a)) {
                 const target = this.routeDestination(a);
                 if (target) {
