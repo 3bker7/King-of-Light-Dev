@@ -12,7 +12,7 @@
 // and could not tell which
 // help it opened.
 // Choice recorded: distinct
-// name «ما ميزان المملكة؟»
+// name «ما حال الأسعار والأجور؟»
 // naming the adjacent
 // heading and card title,
 // mirror of shares/mizan/
@@ -39,7 +39,7 @@ const door = at >= 0
   ? bp.slice(Math.max(0, at - 420), at + 420) : '';
 ok('help button found with distinct name',
   at >= 0 &&
-  door.includes('aria-label="ما ميزان المملكة؟"') &&
+  door.includes('aria-label="ما حال الأسعار والأجور؟"') &&
   !bp.includes('aria-label="ما هذا؟"'),
   door);
 ok('expanded still bound to real open state',
@@ -59,7 +59,7 @@ ok('state is single source, setter only on button',
 const chains = readFileSync('src/game/chains.ts', 'utf8');
 ok('mizan card really exists with that title',
   chains.includes("id: 'mizan',") &&
-  chains.includes("titleAr: 'ميزان المملكة',") &&
+  chains.includes("titleAr: 'حال الأسعار والأجور',") &&
   bp.includes("CHAIN_INTRO_CARDS.find((c) => c.id === 'mizan')"));
 ok('panel mounts twice, compact distinguishes ids',
   readFileSync('src/components/Inspector.tsx', 'utf8')
@@ -72,7 +72,7 @@ ok('touch target preserved',
   door.includes('w-11 h-11'), door);
 const tut: any = await import('../src/game/tutorial');
 const strings: any = await import('../src/game/strings');
-const name = 'ما ميزان المملكة؟';
+const name = 'ما حال الأسعار والأجور؟';
 const targets = new Set<string>();
 for (const s of tut.TUTORIAL_STEPS) {
   for (const t of [s.targetAr, s.useTargetAr, s.doorTargetAr])

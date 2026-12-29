@@ -1,6 +1,6 @@
 {
- "version": "V3.2912",
- "digest": "4e84048043b59d37e491f3d582916a5e796891e331b59b90f0dd5ce9815399c4",
+ "version": "V3.2913",
+ "digest": "00a1053e0f56c882d2fed3ff16bc6739c5cc4f81f7bf9476d7e74831e4699b4a",
  "files": [
   {
    "path": "index.html",
@@ -976,8 +976,8 @@
   },
   {
    "path": "src/components/BoursePanel.tsx",
-   "sha256": "30474b8c207203058e33719eac202af26e99f138feb9102e2349c51d07be5871",
-   "size": 35583,
+   "sha256": "357d52db308a6600fc13013b938c407874f1c78fd7936b24b4c660cf95c8b904",
+   "size": 35605,
    "class": "src"
   },
   {
@@ -1390,8 +1390,8 @@
   },
   {
    "path": "src/game/chains.ts",
-   "sha256": "72a9109038500adaf937154c7493acd7d9278619bf1db61c0f163cbe97301236",
-   "size": 252768,
+   "sha256": "1723e1d3536dcbb0996d3b387ee2b68c2c99a9e6250480462c86f3901880c8ba",
+   "size": 252728,
    "class": "src"
   },
   {
@@ -1696,8 +1696,8 @@
   },
   {
    "path": "src/game/insolvency.ts",
-   "sha256": "23244f278e964a698e64b03a03f8f691f3d5e21dc89676cb10742b99d516800c",
-   "size": 18246,
+   "sha256": "1d58a1b5081eeb0f3f50db6dcd55deddaf6bd5feec00f18a3eb3361b31c487c7",
+   "size": 18299,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fc3cacd0ef53fab79ccd01079f4b666df80eb06d4dc30d965866a8aa068b961f",
+   "sha256": "aa6055a87610e003a44fdcd6e790c8b4e1ed370e067a26238ff7c3f162dd473b",
    "size": 15543,
    "class": "src"
   },

@@ -2054,6 +2054,7 @@ export const CURATED = [
   'tests/v32910-advisor-recommendation-plan-test.ts',
   'tests/v32911-decree-measured-outcome-test.ts',
   'tests/v32912-labor-notification-group-test.ts',
+  'tests/v32913-plain-face-text-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',

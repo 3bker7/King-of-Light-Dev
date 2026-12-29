@@ -35,12 +35,12 @@ ok('guard in curated list',
     "'tests/v32142-mizan-help-expanded-test.ts'"));
 const bp = readFileSync(
   'src/components/BoursePanel.tsx', 'utf8');
-const at = bp.indexOf('aria-label="ما ميزان المملكة؟"');
+const at = bp.indexOf('aria-label="ما حال الأسعار والأجور؟"');
 const door = at >= 0
   ? bp.slice(Math.max(0, at - 80), at + 420) : '';
 ok('help button found once in panel',
   at >= 0 &&
-  bp.indexOf('aria-label="ما ميزان المملكة؟"', at + 1) === -1 &&
+  bp.indexOf('aria-label="ما حال الأسعار والأجور؟"', at + 1) === -1 &&
   door.includes('setMizanHelpOpen((v) => !v)'),
   door);
 ok('aria-expanded bound to real open state',
@@ -73,8 +73,8 @@ const tutSrc = readFileSync('src/game/tutorial.ts', 'utf8');
 ok('help name is no glow target',
   !tutSrc.includes('ما هذا'));
 ok('no generic press finishes a used flag',
-  tut.tutorialUsePressCounts('bourse-used', 'ما ميزان المملكة؟') === false &&
-  tut.tutorialUsePressCounts('build-used', 'ما ميزان المملكة؟') === false);
+  tut.tutorialUsePressCounts('bourse-used', 'ما حال الأسعار والأجور؟') === false &&
+  tut.tutorialUsePressCounts('build-used', 'ما حال الأسعار والأجور؟') === false);
 // Card placement 390x844 zero
 // overlap: card vs help ring.
 const overlap = (a: any, b: any) =>

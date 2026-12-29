@@ -243,12 +243,12 @@ export function BoursePanel({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[#8A5F12] font-extrabold">
               <Scale className="w-3.5 h-3.5 shrink-0" />
-              ميزان المملكة
+              حال الأسعار والأجور
             </span>
             {mizanCard && (
               <button
                 type="button"
-                aria-label="ما ميزان المملكة؟"
+                aria-label="ما حال الأسعار والأجور؟"
                 aria-expanded={mizanHelpOpen}
                 aria-controls={compact ? 'mizan-help-compact' : 'mizan-help'}
                 onClick={() => setMizanHelpOpen((v) => !v)}

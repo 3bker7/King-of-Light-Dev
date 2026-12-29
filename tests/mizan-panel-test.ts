@@ -1,5 +1,5 @@
 // Noor Al-Shaab — Chain Step 3, element 8 + Mizan م5/م6: the
-// «ميزان المملكة» gauges and panel.
+// «حال الأسعار والأجور» gauges and panel.
 // Run: bun tests/mizan-panel-test.ts
 // Proves: every gauge the bourse panel shows has a named derivation
 // that reads real state (basket + trend from recorded prices, real
@@ -162,7 +162,7 @@ function processorInput(s: GameState, over: Partial<MonthlyProcessorInput> = {})
 // ---------- C. Panel wiring + descriptive-only fences ----------
 {
   const panel = readFileSync(join(process.cwd(), 'src/components/BoursePanel.tsx'), 'utf8');
-  check('C: the bourse panel renders «ميزان المملكة» from the gauges module', panel.includes('ميزان المملكة') && panel.includes('computeMizanGauges') && panel.includes('runMizanDetectors'));
+  check('C: the bourse panel renders «حال الأسعار والأجور» from the gauges module', panel.includes('حال الأسعار والأجور') && panel.includes('computeMizanGauges') && panel.includes('runMizanDetectors'));
   const gaugesSrc = readFileSync(join(process.cwd(), 'src/game/mizanGauges.ts'), 'utf8');
   check('C: the gauges module cannot move money (no transfer/reducer imports)', !/transferGold|gameReducer|settleMonthly|runLivingAllowance/.test(gaugesSrc));
   const readers: string[] = [];

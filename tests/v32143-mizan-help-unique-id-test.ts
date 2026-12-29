@@ -29,12 +29,12 @@ ok('guard in curated list',
     "'tests/v32143-mizan-help-unique-id-test.ts'"));
 const bp = readFileSync(
   'src/components/BoursePanel.tsx', 'utf8');
-const at = bp.indexOf('aria-label="ما ميزان المملكة؟"');
+const at = bp.indexOf('aria-label="ما حال الأسعار والأجور؟"');
 const door = at >= 0
   ? bp.slice(Math.max(0, at - 80), at + 460) : '';
 ok('help button found once in panel',
   at >= 0 &&
-  bp.indexOf('aria-label="ما ميزان المملكة؟"', at + 1) === -1 &&
+  bp.indexOf('aria-label="ما حال الأسعار والأجور؟"', at + 1) === -1 &&
   door.includes('aria-expanded={mizanHelpOpen}'),
   door);
 ok('controls distinguished by compact',
@@ -69,7 +69,7 @@ const tutSrc = readFileSync('src/game/tutorial.ts', 'utf8');
 ok('help name is no glow target',
   !tutSrc.includes('ما هذا'));
 ok('no generic press finishes a used flag',
-  tut.tutorialUsePressCounts('bourse-used', 'ما ميزان المملكة؟') === false);
+  tut.tutorialUsePressCounts('bourse-used', 'ما حال الأسعار والأجور؟') === false);
 const overlap = (a: any, b: any) =>
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));

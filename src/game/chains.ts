@@ -972,9 +972,9 @@ export const CHAIN_INTRO_CARDS: readonly AdvisorIntroCard[] = [
   },
   {
     id: 'mizan',
-    titleAr: 'ميزان المملكة',
-    benefitAr: 'ميزانك: غلاء، أجر حقيقي، تغطية خزينة، أيام أكل.',
-    helpAr: 'علامات الخطر الستّ تُريك المرض، منها إجهاد الخزينة؛ العلاج قراراتك.',
+    titleAr: 'حال الأسعار والأجور',
+    benefitAr: 'غلاء المعيشة، الأجر، الخزينة، وأيام الأكل.',
+    helpAr: 'ست علامات خطر تنبهك بدري.\nقراراتك هي العلاج.',
   },
   {
     id: 'living_allowance',

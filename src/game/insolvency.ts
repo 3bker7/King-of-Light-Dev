@@ -498,7 +498,13 @@ export function runDailySolvencyPass(
       id: `insolvency-${day}-${cube.id}`,
       month: input.totalMonths,
       office: 'labor',
-      textAr: `صُفّي عمل ${owner.name} قسرًا بعد إعسار دفتري (صافي\nمركز سالب ${INSOLVENT_CONSECUTIVE_DAYS} أيام متتالية) — بيع مخزونه\nبسعر السوق (${formatGoldAmountAr(sale.saleTotal)}) وسُددت أجوره المتأخرة\nأولاً (${formatGoldAmountAr(sale.debtsPaid)})، وعاد صاحبُه عاملًا بأجر`,
+      textAr: [
+        `أُغلق عمل ${owner.name} بعد ديون طويلة.`,
+        `خسارته استمرت ${INSOLVENT_CONSECUTIVE_DAYS} أيام ورا بعض.`,
+        `اتباع مخزونه بسعر السوق: ${formatGoldAmountAr(sale.saleTotal)}.`,
+        `الأجور المتأخرة اتدفعت أولًا: ${formatGoldAmountAr(sale.debtsPaid)}.`,
+        'صاحبه رجع عاملًا بأجر.',
+      ].join('\n'),
       status: 'unread',
     });
     return nextCube;
