@@ -99,7 +99,7 @@ test('migration deletes nothing: surplus signed, drain-only, inflow bounded', ()
   assert.equal(plan.surplus.volumeMl, 11_500);
   assert.equal(plan.drainOnly, true);
   assert.equal(plan.inflowRoom.bread, 0, 'no inflow while surplus lasts');
-  assert.match(plan.labelAr, /فائض/);
+  assert.match(plan.labelAr, /فوق السعة/);
   assert.match(plan.labelAr, /-11\.5/);
   // Inside capacity: inflow room is real and positive.
   const roomy = planUnitMigration({ bread: 4 }, SHOP_CAPACITY);
