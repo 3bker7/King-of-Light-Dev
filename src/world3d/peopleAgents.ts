@@ -850,6 +850,16 @@ export function waitingRetrySeconds(id: number, gameDay: number): number {
   return 25 + deterministicUnit(id * 29 + gameDay) * 20;
 }
 
+/** V3.3034 farm statue camp/advisor: camp dwell was up to
+ *  30s standing at one spot (statue band 30s/0.6u), so camp
+ *  residents read as statues. Dwell is now 5-14s: he shifts
+ *  spot or strolls to town well inside the statue window,
+ *  still resting calmly between moves. Forged input bounded. */
+export function campDwellSeconds(unit: number): number {
+  const u = Number.isFinite(unit) ? Math.min(1, Math.max(0, unit)) : 0.5;
+  return 5 + u * 9;
+}
+
 export const THEME_ARRIVED_TEXT: Record<ThemeId, string> = {
   palace: 'في ساحة قصر الحاكم',
   diamond_shop: 'يتفرّج على التصاميم في صندوق الماس',
@@ -8065,7 +8075,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
               moodBand: 'neutral',
               statusMarker: null,
               statusMarkerKind: '',
-              dwellTimer: 8 + deterministicUnit(citId * 13 + 1) * 22,
+              dwellTimer: campDwellSeconds(deterministicUnit(citId * 13 + 1)),
               awayFromCamp: false,
               campSpotIdx: spotIdx,
             });
@@ -8206,12 +8216,12 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       if (free) { nextIdx = cand; break; }
     }
     if (nextIdx < 0) {
-      c.dwellTimer = 6 + visualRandom() * 8;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       return;
     }
     const target = this.campSpotPoint(c.campCubeId, nextIdx);
     if (!target) {
-      c.dwellTimer = 10;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       return;
     }
     // V3.2649: the direct leg is lawful only inside the camp
@@ -8240,7 +8250,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       }
     }
     if (!route) {
-      c.dwellTimer = 6 + visualRandom() * 8;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       return;
     }
     c.campSpotIdx = nextIdx;
@@ -8336,7 +8346,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       face = dest;
     }
     if (!dest) {
-      c.dwellTimer = 10;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       return;
     }
     // Crowding fix: he dwells at HIS OWN point beside the shared
@@ -8347,7 +8357,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
     if (personal.clearance < 0.7) {
       // No personal space at that destination — stay at the fire
       // rather than dwell stacked on whoever is there.
-      c.dwellTimer = 6 + visualRandom() * 8;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       return;
     }
     dest = personal.point;
@@ -8364,7 +8374,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       // fire, a ghost campPersonalPoint and town dwell
       // points honoured against everybody else.
       c.claimPoint = null;
-      c.dwellTimer = 10;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       return;
     }
     // V3.2653: the claim equals the actual dwell point.
@@ -8401,7 +8411,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       c.waypoints = [];
       c.waypointIdx = 0;
       c.mode = 'CAMPING';
-      c.dwellTimer = 10;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       c.awayFromCamp = !insideCamp;
       const fire = this.campFireTarget(c.campCubeId);
       if (fire) c.faceTarget = fire;
@@ -8423,7 +8433,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
       c.mode = 'CAMPING';
       c.awayFromCamp = !insideCamp;
       c.faceTarget = this.campFireTarget(c.campCubeId) ?? target;
-      c.dwellTimer = 8 + visualRandom() * 10;
+      c.dwellTimer = campDwellSeconds(visualRandom());
       return;
     }
     c.waypoints = wps;
@@ -9909,7 +9919,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
           // facing the town (or the fire when back at camp); the
           // dwell expiry walks him on — home if he is away.
           c.mode = 'CAMPING';
-          c.dwellTimer = 7 + visualRandom() * 10;
+          c.dwellTimer = campDwellSeconds(visualRandom());
           // Facing settles in CAMPING via turnToward above;
           // no instant rotation snap on arrival.
         }
