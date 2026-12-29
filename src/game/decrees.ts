@@ -11,7 +11,7 @@ import type {
 } from './types';
 
 export const MAX_DECREES = 40;
-export const LONG_TERM_ACTUAL_AR = 'أثر طويل الأمد — يُقاس بميزان المملكة';
+export const LONG_TERM_ACTUAL_AR = 'لسه الأثر بيبان مع الوقت.';
 
 
 /**
@@ -119,10 +119,15 @@ export function measureDecreeActuals(
       };
     }
 
+    const unmetFood = Math.max(0, Math.trunc(lastMonthStats.unmetFood ?? 0));
+    const projectsClosed = Math.max(0, Math.trunc(lastMonthStats.projectsClosed ?? 0));
     return {
       ...d,
-      actualValue: null,
-      actualAr: LONG_TERM_ACTUAL_AR,
+      actualValue: observedSatisfaction,
+      actualAr: [
+        `آخر الشهر: رضا الشعب ${observedSatisfaction} من 100.`,
+        `أكل ناقص: ${unmetFood} وحدة، مشاريع مقفولة: ${projectsClosed}.`,
+      ].join('\n'),
     };
   });
 

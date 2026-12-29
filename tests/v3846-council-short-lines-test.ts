@@ -37,7 +37,7 @@ const bond = deriveDailyBond(s);
 const lines = visualLines(bond.councilAr);
 check('council lines each under 12 words', allShort(bond.councilAr), lines.join(' | '));
 check('council title is its own line',
-  lines.some((l) => l.trim() === 'مجلس حي — قرار شهر 6:'), lines.join(' | '));
+  lines.some((l) => l.trim() === 'مجلس حي — قرار شهر 7:'), lines.join(' | '));
 check('decree label preserved in full',
   lines.join(' ').includes('توصية المستشار — ابدأ من هنا: افتح شغلًا جديدًا'),
   lines.join(' | '));

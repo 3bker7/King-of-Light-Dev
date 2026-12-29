@@ -1,6 +1,6 @@
 {
- "version": "V3.2910",
- "digest": "57d64fc2ea4d7c6bbcec8ba2ea2186e6d6f99bc9a87bf7d6abce3da82d1d390f",
+ "version": "V3.2911",
+ "digest": "3a0f3aea5c8cc65a09cbcc591e25aa07c8ff3c721dc66999f0fa63be7eea6a0c",
  "files": [
   {
    "path": "index.html",
@@ -1516,8 +1516,8 @@
   },
   {
    "path": "src/game/decrees.ts",
-   "sha256": "7a397362b874edc975c21dcc9966d3479f3513a338efb1bdcd656fbbc5d0d6ce",
-   "size": 6689,
+   "sha256": "d9a0c1a7d702ffe92e3aab19748bb52854f080a6e646802ad2c00a4c4dbd9655",
+   "size": 7028,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "e40d22f44aa21bbec0178ba35094db0e82f15a34f430c542199ac05660124f04",
+   "sha256": "9b4a29fb6d779259b3eb2330793249b85ecce3ee68f1156afef53a94930f98ef",
    "size": 15543,
    "class": "src"
   },

@@ -10,7 +10,7 @@ import type { Decree } from '../src/game/types';
 
 let fails = 0;
 const ok = (n: string, c: boolean, d = '') => { if (!c) { fails++; console.log('FAIL', n, d); } };
-ok('version >=V3.688', parseFloat(GAME_VERSION.slice(1)) >= 3.688, GAME_VERSION);
+ok('version >=V3.688', Number(GAME_VERSION.replace('V3.', '')) >= 688, GAME_VERSION);
 
 const rec = {
   month: 6, kind: 'advisor_action' as const,
