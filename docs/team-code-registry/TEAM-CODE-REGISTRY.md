@@ -90,3 +90,8 @@
 - V3.3089 farmingDecision ذكاء مواطنين مدمج.
 - V3.3090 sample b building-design night band healed to owner readable law 20/20. Batch V3.3086-V3.3093: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 - V3.3092 guardingDecision ذكاء مواطنين مدمج. Batch V3.3086-V3.3093: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+- V3.3094 farm remeasure after 90s cooldown moving 50.2 statue 15.4 overlap 12.6 frame 1.292 named 41/2; conversation cooldown 120s.
+- V3.3095 owner HUD build dock names wrap two lines not truncated. No owner closure without Ahmed phone.
+- V3.3096 owner night sky horizon warm-dark readable, noon unchanged, neighbour night band healed. No owner closure without Ahmed phone.
+- V3.3097 fishingDecision ذكاء مواطنين مدمج.
+- V3.3098 sample c: no unlisted c tests; capacity/causes/chains/class/clock green. Batch V3.3094-V3.3101: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
