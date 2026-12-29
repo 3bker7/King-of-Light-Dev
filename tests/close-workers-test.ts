@@ -86,8 +86,8 @@ const check = (name: string, ok: boolean, detail = '') => {
     myUid: 'me',
   });
   check('duplicated synced alerts dedupe by stable id',
-    items.length === 3 &&
-      new Set(items.map((i) => i.id)).size === 3,
+    items.length === 2 &&
+      new Set(items.map((i) => i.id)).size === 2,
     items.map((i) => i.id).join(','));
 }
 

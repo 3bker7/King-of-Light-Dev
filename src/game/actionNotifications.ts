@@ -131,8 +131,27 @@ export function buildActionNotifications(
   }
 
   // 2. Unread office faxes (messages awaiting the king).
+  // Labor faxes can arrive in a batch; notify once with their
+  // count, while advisor mail keeps every full fax.
+  const unreadLabor = input.faxes.filter(
+    (fax) => fax.status === 'unread' && fax.office === 'labor'
+  );
+  if (unreadLabor.length > 0) {
+    const countAr = unreadLabor.length === 1
+      ? 'برقية واحدة جديدة'
+      : unreadLabor.length === 2
+        ? 'برقيتان جديدتان'
+        : `${unreadLabor.length} برقيات جديدة`;
+    items.push({
+      id: 'fax:labor-group',
+      kind: 'fax',
+      target: 'advisor',
+      titleAr: 'برقية من مكتب العمل',
+      bodyAr: `${countAr} في بريد المستشار.`,
+    });
+  }
   for (const fax of input.faxes) {
-    if (fax.status !== 'unread') continue;
+    if (fax.status !== 'unread' || fax.office === 'labor') continue;
     items.push({
       id: `fax:${fax.id}`,
       kind: 'fax',
