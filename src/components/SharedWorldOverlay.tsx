@@ -318,7 +318,7 @@ export function SharedWorldOverlay({
                     <User className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-extrabold text-[#2B2118] truncate">
+                    <div className="font-extrabold text-[#2B2118] line-clamp-2 break-words">
                       {myKingdom?.rulerName ??
                         state.rulerName ??
                         user.displayName ??

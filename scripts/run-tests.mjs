@@ -2720,6 +2720,7 @@ export const CURATED = [
   'tests/v33172-perfume-decision-test.ts',
   'tests/v33173-registry-3172-test.ts',
   'tests/v33174-farm-conversation-cooldown360-test.ts',
+  'tests/v33175-hud-ruler-name-wrap-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
