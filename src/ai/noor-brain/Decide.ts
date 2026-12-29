@@ -111,11 +111,13 @@ export interface DecisionState {
   lastDecisionTick: number | null;
   lastEventId: string | null;
   decision: Decision | null;
+  /** Last chosen action ids, bounded ring of 3 (serializable). */
+  history: string[];
 }
 export interface DecisionEvent { id: string; citizenId: number; tick: number; actionId: string | null }
 
 export function newDecisionState(): DecisionState {
-  return { lastDecisionTick: null, lastEventId: null, decision: null };
+  return { lastDecisionTick: null, lastEventId: null, decision: null, history: [] };
 }
 
 /**
@@ -144,6 +146,8 @@ export function advanceDecision(
   }
   const next: DecisionState = {
     lastDecisionTick: world.tick, lastEventId: eventId, decision,
+    history: [...(state.history ?? []),
+      decision.actionId ?? 'idle'].slice(-3),
   };
   return {
     state: next, decision,
