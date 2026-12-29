@@ -2,7 +2,7 @@
 // Run: bun tests/chains-test.ts
 // Proves: conservation (nothing from nothing), physical transport timing,
 // street-path truth vs the REAL transit rule, staffing per the job-tools
-// reference, save/hydrate roundtrip, and the fresh-kingdom 85 anchor.
+// reference, save/hydrate roundtrip, and the fresh-kingdom 95 anchor.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -58,12 +58,29 @@ function buildKingdom(opts: {
   population?: number;
 }): { state: GameState; farm?: Cube; mill?: Cube; bakery?: Cube } {
   const state = createFreshGameState(1_000_000);
+  // Current genesis board (2026-12-29): one empty owned plot plus ready
+  // farm/wheat_farm/mill/shop, so the old scan-order packing cannot exist
+  // and genesis chain buildings would pollute starved scenarios. Grant
+  // the adjacent western block as bought land (as chains2 does) and
+  // neutralise genesis chain buildings; scenario intent is the engine.
+  const GENESIS_CHAIN_THEMES = ['farm', 'wheat_farm', 'mill', 'bakery', 'shop'];
+  state.cubes = state.cubes.map((c) => {
+    if (c.owner === 'player' && ((c.themeId && GENESIS_CHAIN_THEMES.includes(c.themeId)) ||
+        (c.secondThemeId && GENESIS_CHAIN_THEMES.includes(c.secondThemeId))))
+      return { ...c,
+        themeId: c.themeId && GENESIS_CHAIN_THEMES.includes(c.themeId) ? null : c.themeId,
+        secondThemeId: c.secondThemeId && GENESIS_CHAIN_THEMES.includes(c.secondThemeId) ? null : c.secondThemeId };
+    if (c.row >= 7 && c.col >= 5 && c.col <= 8 && !c.isVillage && c.themeId === null)
+      return { ...c, owner: 'player' as const };
+    return c;
+  });
   const empty = state.cubes.filter(
     (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null
   );
   let i = 0;
   const place = (theme: 'wheat_farm' | 'mill' | 'bakery'): Cube => {
-    const cube = empty[i++];
+    const cube = empty[i * 2];
+    i++;
     cube.themeId = theme;
     cube.builtAt = 1;
     return cube;
@@ -108,11 +125,22 @@ function sumJobs(chains: ChainState): { wheat: number; flour: number; bread: num
   return total;
 }
 
-// ---------- (g) Fresh-kingdom anchor: satisfaction exactly 85, chains inert ----------
+// ---------- (g) Fresh-kingdom anchor: satisfaction exactly 95, chains inert ----------
 {
   const fresh = createFreshGameState(123);
-  check('anchor: fresh satisfaction === 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction === 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
   check('anchor: fresh chains empty', fresh.chains.jobs.length === 0 && Object.keys(fresh.chains.stores).length === 0);
+  // Genesis now ships farm/wheat_farm/mill/shop, so a chain-less kingdom
+  // is made by neutralising those themes; the engine must then be inert.
+  const GENESIS_CHAIN_THEMES = ['farm', 'wheat_farm', 'mill', 'bakery', 'shop'];
+  fresh.cubes = fresh.cubes.map((c) =>
+    c.owner === 'player' && ((c.themeId && GENESIS_CHAIN_THEMES.includes(c.themeId)) ||
+        (c.secondThemeId && GENESIS_CHAIN_THEMES.includes(c.secondThemeId)))
+      ? { ...c,
+          themeId: c.themeId && GENESIS_CHAIN_THEMES.includes(c.themeId) ? null : c.themeId,
+          secondThemeId: c.secondThemeId && GENESIS_CHAIN_THEMES.includes(c.secondThemeId) ? null : c.secondThemeId }
+      : c
+  );
   const before: Warehouse = { ...fresh.warehouse };
   const after = runTicks(fresh, 50);
   check(
@@ -392,7 +420,7 @@ function sumJobs(chains: ChainState): { wheat: number; flour: number; bread: num
     'old-save: chains default safely (empty, tick 0)',
     oldHydrated.chains.tick === 0 && oldHydrated.chains.jobs.length === 0
   );
-  check('old-save: satisfaction anchor intact after hydrate', oldHydrated.satisfaction === 85, `got ${oldHydrated.satisfaction}`);
+  check('old-save: satisfaction anchor intact after hydrate', oldHydrated.satisfaction === 95, `got ${oldHydrated.satisfaction}`);
 
   // Corrupt chain state cannot inject goods from nothing.
   const corrupt = sanitizeChainStateOnHydrate(
@@ -470,21 +498,21 @@ function sumJobs(chains: ChainState): { wheat: number; flour: number; bread: num
     check('conversion: in-flight progress restarts from zero (the old herd leaves)', afterCube.progress === 0, `progress=${afterCube.progress}`);
     // Guards: same-animal, non-pasture, foreign and invalid conversions are silent no-ops.
     const sameAgain = gameReducer(converted, { type: 'SET_PASTURE_ANIMAL', cubeId: cube.id, animal: 'cattle' });
-    check('conversion guard: same-animal conversion is a no-op', sameAgain === converted);
+    check('conversion guard: same-animal conversion refused, cubes untouched, reason named', sameAgain.cubes === converted.cubes && sameAgain.toasts.length > converted.toasts.length);
     const farmCube = converted.cubes.find(
-      (c) => c.owner === 'player' && c.themeId === null && c.secondThemeId === null && c.id !== cube.id
+      (c) => c.owner === 'player' && c.themeId === 'house' && c.id !== cube.id
     )!;
     const notPasture = gameReducer(converted, { type: 'SET_PASTURE_ANIMAL', cubeId: farmCube.id, animal: 'cattle' });
-    check('conversion guard: non-pasture cube is untouched', notPasture === converted);
+    check('conversion guard: non-pasture cube untouched, refusal named', notPasture.cubes === converted.cubes && notPasture.toasts.length > converted.toasts.length);
     const foreign = converted.cubes.find((c) => c.owner !== 'player')!;
     const notOwned = gameReducer(converted, { type: 'SET_PASTURE_ANIMAL', cubeId: foreign.id, animal: 'cattle' });
-    check('conversion guard: foreign cube is untouched', notOwned === converted);
+    check('conversion guard: foreign cube untouched, refusal named', notOwned.cubes === converted.cubes && notOwned.toasts.length > converted.toasts.length);
     const invalid = gameReducer(converted, {
       type: 'SET_PASTURE_ANIMAL',
       cubeId: cube.id,
       animal: 'goat' as never,
     });
-    check('conversion guard: invalid animal is untouched', invalid === converted);
+    check('conversion guard: invalid animal untouched, refusal named', invalid.cubes === converted.cubes && invalid.toasts.length > converted.toasts.length);
   }
   // Legacy totals migration: old meatConsumedByRestaurant folds into lamb.
   {
@@ -501,7 +529,7 @@ function sumJobs(chains: ChainState): { wheat: number; flour: number; bread: num
   // Any other quoted 'meat' key, .meat access, or totals-field mention
   // means the split regressed somewhere.
   {
-    const srcDir = join(process.cwd(), 'repo', 'src');
+    const srcDir = join(process.cwd(), 'src');
     const srcFiles: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir)) {
