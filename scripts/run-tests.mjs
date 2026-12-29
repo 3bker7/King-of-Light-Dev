@@ -2728,6 +2728,7 @@ export const CURATED = [
   'tests/v33180-spice-decision-test.ts',
   'tests/v33181-registry-3180-test.ts',
   'tests/v33182-farm-conversation-cooldown390-test.ts',
+  'tests/v33183-hud-founder-name-wrap-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
