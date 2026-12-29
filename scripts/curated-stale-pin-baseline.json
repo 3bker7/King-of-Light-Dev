@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32535-face-turn-test.ts",
-  "tests/v32536-advisor-partial-crew-test.ts",
-  "tests/v32537-boot-retry-strand-test.ts",
-  "tests/v32538-tutorial-identity-test.ts",
-  "tests/v32540-boot-watchdog-brace-test.ts",
-  "tests/v32541-working-separation-cap-test.ts",
   "tests/v32542-advisor-missing-material-difference-test.ts",
   "tests/v32543-tutorial-uid-entry-gate-test.ts",
   "tests/v32544-fisher-rig-fish-test.ts",

@@ -9,7 +9,8 @@ let pass=0,fail=0;const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.l
 // expires (localStorage fallback made it cross sessions), a storage
 // throw on counter write swallowed the reload itself, and a stale
 // session value shadowed fresh local counters forever.
-ok('version V3.2537',GAME_VERSION==='V3.2537',GAME_VERSION);
+ok('version at least V3.2537',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2537, GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32537-boot-retry-strand-test.ts'"));
 const now=1_700_000_000_000;
 ok('future retry stamp is fresh',bootRetryDecision(2,now+600_000,now).allowed===true);

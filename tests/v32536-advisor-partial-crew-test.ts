@@ -10,7 +10,8 @@ let pass=0,fail=0;const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.l
 const cube=(id:number,themeId:string,extra:any={})=>({id,owner:'player',themeId,secondThemeId:null,degraded:false,builtAt:id,...extra});
 const worker=(id:number,cubeId:number,themeId:string)=>({id,jobCubeId:cubeId,jobThemeId:themeId,jobSlot:0,employerId:null,cvFiled:false,spouseId:null});
 const mk=(cubes:any[],citizens:any[],warehouse:any={})=>{const st:any=createFreshGameState(1700000000000,4242);st.cubes=cubes;st.citizens=citizens;st.population=citizens.length;st.warehouse=warehouse;return st;};
-ok('version V3.2536',GAME_VERSION==='V3.2536',GAME_VERSION);
+ok('version at least V3.2536',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2536, GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v32536-advisor-partial-crew-test.ts'"));
 const adv=readFileSync('src/game/advisor.ts','utf8');
 const body=adv.slice(adv.indexOf('export function advisorStaffedThemes'),adv.indexOf('export function advisorIdleProductionCube'));
