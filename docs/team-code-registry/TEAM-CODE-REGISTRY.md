@@ -78,3 +78,8 @@
 - V3.3073 hygieneDecision ذكاء مواطنين مدمج.
 - V3.3074 sample z: no literal z tests; promoted clinic/labor short-lines + search-designs pins healed; v3873 named failing not promoted.
 - V3.3076 mentorshipDecision ذكاء مواطنين مدمج. Batch V3.3070-V3.3077: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+- V3.3078 farm remeasure after 5s talk moving 51.2 statue 16.1 overlap 794 frame 5.785 named 39/4; conversation cooldown 60s.
+- V3.3079 owner HUD tutorial strip quoted flex-wrap fixed, text full row natural wrap. No owner closure without Ahmed phone.
+- V3.3080 owner night/map sea red floor 0.20->0.38 merged water readable. No owner closure without Ahmed phone.
+- V3.3081 craftDecision ذكاء مواطنين مدمج.
+- V3.3082 sample a: no unlisted a-tests; promoted firestore-promo-denials; gold-meter 32/1, leather 9, level2-grant 31/2 named not promoted.
