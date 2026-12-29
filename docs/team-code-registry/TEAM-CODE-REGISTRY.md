@@ -95,3 +95,4 @@
 - V3.3096 owner night sky horizon warm-dark readable, noon unchanged, neighbour night band healed. No owner closure without Ahmed phone.
 - V3.3097 fishingDecision ذكاء مواطنين مدمج.
 - V3.3098 sample c: no unlisted c tests; capacity/causes/chains/class/clock green. Batch V3.3094-V3.3101: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+- V3.3100 miningDecision ذكاء مواطنين مدمج. Batch V3.3094-V3.3101: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
