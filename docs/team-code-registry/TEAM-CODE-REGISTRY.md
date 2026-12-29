@@ -152,3 +152,9 @@
 - V3.3154 sample j: justice stop lines promoted green; fajr/oil-jewelry/objective named unlisted failing not promoted. Batch V3.3150-V3.3157: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3156 soapDecision ذكاء مواطنين مدمج. Batch V3.3150-V3.3157: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3158 farm remeasure after 270s cooldown moving 47.2 statue 20.3 overlap 6.6 frame 1.232 named 41/2; conversation cooldown 300s.
+- V3.3159 owner HUD prayer banner title wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3160 owner night sky horizon warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3161 candleDecision ذكاء مواطنين مدمج.
+- V3.3162 sample k: kingdom divergence curated green, no k unlisted. Batch V3.3158-V3.3165: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
