@@ -57,3 +57,7 @@
 - V3.3045 sample w promoted wage-floor/world-demand/world-placement anchor 95; wage-pressure 21/8, world 13/3 rc0, world2 23/1 rc0 named not promoted.
 - V3.3047 savingsDecision ذكاء مواطنين مدمج.
 - V3.3048 landscape goals/province panels cap 78dvh.
+- V3.3050 farm statue mill clearance 0.8; remeasure after mill step moving 52.4 statue 17.5 frame 3.388 named 40/3.
+- V3.3051 leisureDecision ذكاء مواطنين مدمج.
+- V3.3052 absence dialog cap 78dvh.
+- V3.3053 sample x promoted search-offices/boot-stamp/search-panels pins healed; no literal x tests, v3880 named failing.
