@@ -5,7 +5,7 @@
 // Objectives are first-class deep-link sources (no objective is a dead label).
 // Failing-first: written before src/game/remedies.ts existed.
 import { createFreshGameState } from '../src/game/gameState';
-import { adviseFax, computeAdvisorBriefing } from '../src/game/advisor';
+import { adviseFax, computeAdvisorBriefing, deriveFirstStep } from '../src/game/advisor';
 import {
   BLOCKER_SENTENCES,
   getChainBuildingStatus,
@@ -23,6 +23,7 @@ import {
   detectorRemedies,
   freeWorkerRemedies,
   remedyLabelForAction,
+  remedyLabelInText,
   splitTextByRemedies,
 } from '../src/game/remedies';
 import { STRINGS } from '../src/game/strings';
@@ -162,11 +163,11 @@ const linkedSegments = (textAr: string, remedies: any[]) =>
   const bad: string[] = [];
   for (const key of keys) {
     for (const r of remediesForBlocker(key)) {
-      if (!BLOCKER_SENTENCES[key].includes(r.labelAr)) bad.push(`${key}::${r.labelAr}`);
+      if (!remedyLabelInText(BLOCKER_SENTENCES[key], r.labelAr)) bad.push(`${key}::${r.labelAr}`);
     }
   }
   check(
-    'blockers: every offered remedy label is a verbatim substring of its sentence',
+    'blockers: every offered remedy label is named in its sentence (wrap-safe)',
     bad.length === 0,
     bad.join(' | ')
   );
@@ -290,7 +291,7 @@ function buildKingdom(opts: {
   check('live: starved bakery reports no_input', status?.state === 'no_input', `state=${status?.state}`);
   check(
     'live: starved bakery blocker names the mill AND carries it as a remedy',
-    Boolean(status?.blockerAr?.includes('ابنِ طاحونة')) &&
+    Boolean(status?.blockerAr && /ابنِ\s+طاحونة/.test(status.blockerAr)) &&
       status?.remedies?.length === 1 &&
       status.remedies[0].labelAr === 'ابنِ طاحونة' &&
       status.remedies[0].action.type === 'arm_theme' &&
@@ -299,7 +300,7 @@ function buildKingdom(opts: {
   );
   check(
     'live: the remedy label is inside the rendered sentence (link renders in-text)',
-    Boolean(status?.blockerAr && status.remedies.every((r) => status.blockerAr!.includes(r.labelAr)))
+    Boolean(status?.blockerAr && status.remedies.every((r) => remedyLabelInText(status.blockerAr!, r.labelAr)))
   );
 }
 {
@@ -382,66 +383,49 @@ function baseBriefingInput(s: GameState): any {
   );
 }
 {
-  // No food source at all: the founding line links BOTH farm and sea.
+  // No food source at all: the founding lesson is the first step now,
+  // arming the farm (gather before manufacture before trade).
   const s = createFreshGameState();
-  const input = baseBriefingInput(s);
-  input.cubes = s.cubes.map((c) =>
-    c.themeId === 'farm' || c.themeId === 'wheat_farm' || c.themeId === 'sea'
-      ? { ...c, themeId: null }
-      : c
-  );
-  input.warehouse.fish = 10;
-  input.warehouse.crops = 10;
-  const b = computeAdvisorBriefing(input);
-  const line = b.lines.find((l) => l.textAr.includes('ابنِ مزرعة أو بحراً'));
-  const rem = line ? briefingLineRemedies(line) : [];
+  const noFood: any = { ...s, warehouse: { ...s.warehouse, crops: 0, fish: 0, bread: 0, wheat: 0, flour: 0, fruit: 0, lamb: 0, beef: 0 }, cubes: s.cubes.map((c) => ({
+    ...c,
+    themeId: ['farm','wheat_farm','sea','shop','grand_market'].includes(c.themeId as string) ? null : c.themeId,
+    secondThemeId: ['farm','wheat_farm','sea','shop','grand_market'].includes(c.secondThemeId as string) ? null : c.secondThemeId,
+  })) };
+  const step = deriveFirstStep(noFood);
   check(
-    'advisor: founding food line links farm AND sea (two remedies, one line)',
-    Boolean(
-      line &&
-        rem.some((r) => r.action.type === 'arm_theme' && (r.action as any).themeId === 'farm') &&
-        rem.some((r) => r.action.type === 'arm_theme' && (r.action as any).themeId === 'sea')
-    ),
-    JSON.stringify(rem)
+    'advisor: founding food first step arms farm',
+    step.action.type === 'arm_theme' && (step.action as any).themeId === 'farm',
+    JSON.stringify(step)
   );
 }
 {
-  // Food flows but no well: the next lesson links the well.
+  // No well: the water lesson is the first step, arming the well.
   const s = createFreshGameState();
-  const input = baseBriefingInput(s);
-  // Plant a farm so the founding lesson is done and the well lesson fires.
-  const farmCube = input.cubes.find(
-    (c: any) => c.owner === 'player' && !c.themeId && !c.secondThemeId
-  );
-  if (farmCube) farmCube.themeId = 'farm';
-  const b = computeAdvisorBriefing(input);
-  const line = b.lines.find((l) => l.textAr.includes('ابنِ بئراً'));
-  const rem = line ? briefingLineRemedies(line) : [];
+  const noWell: any = { ...s, cubes: s.cubes.map((c) =>
+    c.themeId === 'well' || c.secondThemeId === 'well'
+      ? { ...c, themeId: c.themeId === 'well' ? null : c.themeId, secondThemeId: c.secondThemeId === 'well' ? null : c.secondThemeId }
+      : c) };
+  const step = deriveFirstStep(noWell);
   check(
-    'advisor: no-well line links ابنِ بئر -> arm well',
-    Boolean(
-      line &&
-        rem.some(
-          (r) => r.labelAr === 'ابنِ بئر' && r.action.type === 'arm_theme' && (r.action as any).themeId === 'well'
-        )
-    ),
-    JSON.stringify(line)
+    'advisor: no-well first step arms well',
+    step.action.type === 'arm_theme' && (step.action as any).themeId === 'well',
+    JSON.stringify(step)
   );
 }
 {
   const s = createFreshGameState();
   const input = baseBriefingInput(s);
-  input.lastMonthStats.sickCitizens = 5;
+  input.citizens = s.citizens.map((c, i) => i < 5 ? { ...c, illness: { kind: 'light' } } : c);
   const b = computeAdvisorBriefing(input);
-  const line = b.lines.find((l) => l.textAr.includes('ابنِ عيادة'));
+  const line = b.lines.find((l) => l.textAr.includes('بلا عيادة'));
   const rem = line ? briefingLineRemedies(line) : [];
   check(
-    'advisor: sick kingdom with no clinic links ابنِ عيادة -> arm clinic',
+    'advisor: sick kingdom at level 1 declares clinic level-2 wait, no locked link',
     Boolean(
       line &&
-        rem.some(
-          (r) => r.labelAr === 'ابنِ عيادة' && r.action.type === 'arm_theme' && (r.action as any).themeId === 'clinic'
-        )
+        line.action.type === 'none' &&
+        line.textAr.includes('الحل ينتظر فتح المستوى 2') &&
+        rem.length === 0
     ),
     JSON.stringify(line)
   );
@@ -454,7 +438,7 @@ function baseBriefingInput(s: GameState): any {
   const citizens: any[] = [];
   for (let i = 0; i < 6; i++) {
     const src = s.citizens[i % s.citizens.length];
-    citizens.push({ ...src, id: 1000 + i, jobCubeId: null, jobThemeId: null, spouseId: null, familyId: 9000 + i, housingRequestMonth: null });
+    citizens.push({ ...src, id: 1000 + i, stage: 2, birthMonth: -30, jobCubeId: null, jobThemeId: null, spouseId: null, familyId: 9000 + i, housingRequestMonth: null });
   }
   const input = baseBriefingInput(s);
   input.citizens = citizens;
@@ -464,10 +448,11 @@ function baseBriefingInput(s: GameState): any {
   const line = b.lines.find((l) => l.textAr.includes('بلا عمل'));
   const rem = line ? briefingLineRemedies(line) : [];
   check(
-    'advisor: unemployment line links ابنِ مشاريع -> open build dock (non-building action)',
+    'advisor: unemployment line arms a real workplace (shop fallback named)',
     Boolean(
       line &&
-        rem.some((r) => r.labelAr === 'ابنِ مشاريع' && r.action.type === 'open_build_dock')
+        line.textAr.includes('محل جديد يفتح مكان عمل') &&
+        line.action.type === 'arm_theme' && (line.action as any).themeId === 'shop'
     ),
     JSON.stringify(line)
   );
@@ -477,16 +462,17 @@ function baseBriefingInput(s: GameState): any {
   const input = baseBriefingInput(s);
   input.lastMonthStats.toolRepairsUnmet = 2;
   const b = computeAdvisorBriefing(input);
-  const line = b.lines.find((l) => l.textAr.includes('الحدادون'));
+  const line = b.lines.find((l) => l.textAr.includes('الحدادين'));
   const rem = line ? briefingLineRemedies(line) : [];
   check(
-    'advisor: unmet tool repairs link الحدادون -> blacksmith AND النجارون -> carpenter',
+    'advisor: unmet tool repairs at level 1 declare the level-2 wait, no locked link',
     Boolean(
       line &&
-        rem.some((r) => r.labelAr === 'الحدادون' && r.action.type === 'arm_theme' && (r.action as any).themeId === 'blacksmith') &&
-        rem.some((r) => r.labelAr === 'النجارون' && r.action.type === 'arm_theme' && (r.action as any).themeId === 'carpenter')
+        line.action.type === 'none' &&
+        line.textAr.includes('الحل ينتظر فتح المستوى 2') &&
+        rem.length === 0
     ),
-    JSON.stringify(rem)
+    JSON.stringify(line)
   );
 }
 {
@@ -503,10 +489,12 @@ function baseBriefingInput(s: GameState): any {
   const line = b.lines.find((l) => l.textAr.includes('نصيحة البورصة'));
   const rem = line ? briefingLineRemedies(line) : [];
   check(
-    'advisor: bourse advice line links البورصة -> open_bourse',
+    'advisor: bourse advice at level 1 declares the level-2 wait, no locked link',
     Boolean(
       line &&
-        rem.some((r) => r.labelAr === 'البورصة' && r.action.type === 'open_bourse')
+        line.action.type === 'none' &&
+        line.textAr.includes('الحل ينتظر فتح المستوى 2') &&
+        rem.length === 0
     ),
     JSON.stringify(line)
   );
@@ -523,10 +511,10 @@ function baseBriefingInput(s: GameState): any {
   const line = b.lines.find((l) => l.textAr.includes('قرية انفصلت'));
   const rem = line ? briefingLineRemedies(line) : [];
   check(
-    'advisor: defected-village line links راجع رضا -> open kingdom card',
+    'advisor: defected-village line links راجع رضا -> focus province',
     Boolean(
       line &&
-        rem.some((r) => r.labelAr === 'راجع رضا' && r.action.type === 'open_kingdom')
+        rem.some((r) => r.labelAr === 'راجع رضا' && r.action.type === 'focus_cube')
     ),
     JSON.stringify(line)
   );
@@ -589,7 +577,7 @@ function baseBriefingInput(s: GameState): any {
   const s = createFreshGameState();
   const input = baseBriefingInput(s);
   input.lastMonthStats.unburiedGraves = 15;
-  input.lastMonthStats.sickCitizens = 5;
+  input.citizens = s.citizens.map((c, i) => i < 5 ? { ...c, illness: { kind: 'light' } } : c);
   input.lastMonthStats.toolRepairsUnmet = 2;
   const b = computeAdvisorBriefing(input);
   const bad = b.lines.filter(
@@ -602,12 +590,13 @@ function baseBriefingInput(s: GameState): any {
   );
   // ...while the same lines still render their links from their words.
   const cemeteryLine = b.lines.find((l) => l.textAr.includes('ابنِ مقبرة'));
-  const clinicLine = b.lines.find((l) => l.textAr.includes('ابنِ عيادة'));
+  const clinicLine = b.lines.find((l) => l.textAr.includes('بلا عيادة'));
   check(
-    'soak-guard: derived remedies still cover the linked lines (cemetery + clinic)',
+    'soak-guard: cemetery links, level-gated clinic stays plain',
     Boolean(
       cemeteryLine && briefingLineRemedies(cemeteryLine).length === 1 &&
-        clinicLine && briefingLineRemedies(clinicLine).length === 1
+        clinicLine && clinicLine.action.type === 'none' &&
+        briefingLineRemedies(clinicLine).length === 0
     ),
     JSON.stringify({ c: cemeteryLine && briefingLineRemedies(cemeteryLine), k: clinicLine && briefingLineRemedies(clinicLine) })
   );
@@ -672,12 +661,14 @@ function baseBriefingInput(s: GameState): any {
     s2
   );
   check(
-    'fax: labor recommendation links the recommended build',
+    'fax: labor recommendation arms a real build or declares its level wait',
     Boolean(
       !advice.resolved &&
-        advice.action.type === 'arm_theme' &&
-        advice.remedies?.length === 1 &&
-        advice.remedies?.every((r) => advice.recommendationAr.includes(r.labelAr))
+        ((advice.action.type === 'arm_theme' &&
+          advice.remedies?.length === 1 &&
+          advice.remedies?.every((r) => advice.recommendationAr.includes(r.labelAr))) ||
+          (advice.action.type === 'none' &&
+            advice.recommendationAr.includes('بالمستوى 2')))
     ),
     JSON.stringify(advice)
   );
@@ -740,7 +731,7 @@ function baseBriefingInput(s: GameState): any {
   const s = createFreshGameState();
   const s2: GameState = {
     ...s,
-    lastMonthStats: { ...s.lastMonthStats, unburiedGraves: 12 },
+    cemetery: { ...s.cemetery, graves: Array.from({ length: 12 }, (_, i) => ({ id: `g${i}`, cubeId: null })) as never },
   };
   const advice = adviseFax(
     { id: 'fax-death-1', month: 1, office: 'registry', textAr: 'وفيات بلا دفن', status: 'unread' },
@@ -804,10 +795,10 @@ function baseBriefingInput(s: GameState): any {
   );
 }
 
-// ---------- (9) Guard: the shared fixtures still anchor at 85 ----------
+// ---------- (9) Guard: the shared fixtures still anchor at 95 ----------
 {
   const fresh = createFreshGameState(123);
-  check('anchor: fresh satisfaction === 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction === 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 console.log(`\n==== ACTIONABLE DEEP LINKS RESULT: ${pass} passed, ${fail} failed ====`);

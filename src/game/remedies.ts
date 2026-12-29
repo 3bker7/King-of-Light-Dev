@@ -260,6 +260,8 @@ export function briefingLineRemedies(
     push({ labelAr: 'البنك', action: a });
   } else if (a.type === 'focus_cube') {
     push({ labelAr: 'الأراضي المحجوزة', action: a });
+    // Defected village: «راجع رضا» jumps to the province it names.
+    if (text.includes('راجع رضا')) push({ labelAr: 'راجع رضا', action: a });
     // Daily secretary: an idle workplace's own name is the link —
     // the overlay resolves it from the cube the line focuses.
     if (opts?.focusLabelAr) push({ labelAr: opts.focusLabelAr, action: a });
