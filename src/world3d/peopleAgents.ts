@@ -7026,8 +7026,22 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             conversationTimer: 0,
             conversationCooldown: 0,
           };
-          this.assignNextRoutine(agent);
+          // V3.2961 (Instinct live): spawn on HIS OWN claimed
+          // doorstep point, never the shared anchor — the whole
+          // household started on one identical point (28 exact
+          // pairs measured at genesis spawn) and separation took
+          // seconds to fan the stack out. Push first so the next
+          // spawn's claim scan sees this claim.
           nextAgents.push(agent);
+          const spawnPoint = this.doorstepDwellPoint(agent);
+          agent.x = spawnPoint.x;
+          agent.z = spawnPoint.z;
+          agent.enterStartX = spawnPoint.x;
+          agent.enterStartZ = spawnPoint.z;
+          agent.group.position.set(
+            spawnPoint.x, this.getLandHeight(spawnPoint.x, spawnPoint.z),
+            spawnPoint.z);
+          this.assignNextRoutine(agent);
         }
       }
 
