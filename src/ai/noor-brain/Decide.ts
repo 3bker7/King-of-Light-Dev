@@ -25,6 +25,8 @@ export interface OfferedAction {
   satisfies: Partial<Needs>;
   cost: number;
   feasible: boolean;
+  /** Real offered wage for work actions; absent = 0, never invented. */
+  wage?: number;
 }
 
 export interface WorldSnapshot {
@@ -234,4 +236,22 @@ export function safetyDecision(
   if (clamp01(citizen.needs.safety ?? 0) < 0.6) return null;
   const top = scoreActions(citizen, places)[0];
   return top && top.score > 0 ? top : null;
+}
+
+/** Work choice: feasible job relieving a real need; wage pull is
+ *  bounded (wage/(1+wage)*0.5) so pay never swamps need relief.
+ *  Exhausted (energy >=0.9) rests instead. Deterministic. */
+export function workDecision(
+  citizen: CitizenState, jobs: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.energy ?? 0) >= 0.9) return null;
+  const wageOf = new Map(jobs.map((j) => [j.id,
+    Number.isFinite(j.wage) ? Math.max(0, j.wage as number) : 0]));
+  const ranked = scoreActions(citizen, jobs)
+    .filter((r) => r.score > 0)
+    .map((r) => ({ ...r, score: r.score +
+      ((wageOf.get(r.id) ?? 0) / (1 + (wageOf.get(r.id) ?? 0))) * 0.5 }))
+    .sort((x, y) => y.score - x.score ||
+      (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  return ranked[0] ?? null;
 }
