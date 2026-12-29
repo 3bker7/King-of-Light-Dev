@@ -2611,6 +2611,7 @@ export const CURATED = [
   'tests/v33072-farm-conversation-short-test.ts',
   'tests/v33073-hygiene-decision-test.ts',
   'tests/v33074-sample-z-promote-test.ts',
+  'tests/v33075-registry-3074-test.ts',
   'tests/v3871-clinic-shop-card-short-lines-test.ts',
   'tests/v3872-labor-header-short-lines-test.ts',
   'tests/v3887-search-designs-tabs-test.ts',

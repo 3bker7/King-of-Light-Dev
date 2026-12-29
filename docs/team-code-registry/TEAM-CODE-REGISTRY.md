@@ -72,3 +72,8 @@
 - V3.3066 disease law (Ahmed 2026-12-29): no disease appears level 1, onset level 2 recorded causes only, no random spark.
 - V3.3067 owner HUD redesign: advice strip, tutorial strip not oval, one toast portrait, scene hero >=70% budget guard. No owner closure without Ahmed phone.
 - V3.3068 owner night/map: kingdoms black fixed moonlit warm terrain tint, desert identity palette blend, lamps full night. No owner closure without Ahmed phone.
+- V3.3070 owner HUD viewport budget 360/390/430 landscape; no sub-12px player text. No owner closure without Ahmed phone; no local browser screenshots available.
+- V3.3071 owner night fog warm desert 0x4c4438 not grey-black; lamps full night. No owner closure without Ahmed phone.
+- V3.3072 farm remeasure moving 48.3 statue 17.8 frame 3.413 named 40/3; conversation talk 5s blocked full drain.
+- V3.3073 hygieneDecision ذكاء مواطنين مدمج.
+- V3.3074 sample z: no literal z tests; promoted clinic/labor short-lines + search-designs pins healed; v3873 named failing not promoted.
