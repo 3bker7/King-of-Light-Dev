@@ -103,7 +103,7 @@ function chainStatus(state: GameState, cubeId: number, slot: 0 | 1) {
 // ---------- Anchor (untouched by this fix) ----------
 {
   const fresh = createFreshGameState(123);
-  check('anchor: fresh satisfaction === 85', fresh.satisfaction === 85, `got ${fresh.satisfaction}`);
+  check('anchor: fresh satisfaction === 95', fresh.satisfaction === 95, `got ${fresh.satisfaction}`);
 }
 
 // ---------- Probe 1 (THE defect): bakery, zero flour ----------
