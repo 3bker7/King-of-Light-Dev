@@ -76,7 +76,7 @@ const NIGHT_MOON_HEX = 0xe6dcc2; // V3.3112 owner night/map: warm moonlight over
 const NIGHT_HEMI_SKY_HEX = 0xa8a79b; // V3.3104 owner night/map: warm moonlit hemi sky, never cool grey wash over desert
 const NIGHT_HEMI_GROUND_HEX = 0xb08a5a;
 const NIGHT_FOG_HEX = 0x4c4438; // moonlit warm desert fog, never grey-black wash (owner 2026-12-29)
-const NIGHT_SKY_HEX = 0x2b3038; // V3.3096 owner night: sky horizon readable warm-dark, never black-blue crush
+const NIGHT_SKY_HEX = 0x33302c; // V3.3120 owner night/map: sky horizon warm-dark over desert, never blue-grey crush
 
 function clamp01(v: number): number {
   if (!Number.isFinite(v)) return 0;
