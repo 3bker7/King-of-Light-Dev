@@ -38,7 +38,7 @@ const monthly = (over: any = {}) =>
   } as never).lines;
 
 const justice = (lines: any[]) =>
-  lines.find((l: any) => l.textAr.includes('عدالة موقِفة'));
+  lines.find((l: any) => l.textAr.includes('العدل واقف'));
 
 // Arrears-driven stop: opens the bank, same place as arrears line.
 const arrearsLine: any = justice(monthly({ arrears: 120 }));
@@ -55,9 +55,8 @@ const captured = s.cubes.map((c: any, i: number) => i < 3
 const captureLine: any = justice(monthly({ cubes: captured }));
 ok('justice named for seat capture', !!captureLine,
   JSON.stringify(monthly({ cubes: captured }).map((l: any) => l.textAr)));
-ok('justice capture focuses owner place',
-  captureLine?.action?.type === 'focus_cube' &&
-    captured.slice(0, 3).some((c: any) => c.id === captureLine.action.cubeId),
+ok('justice capture opens labor office',
+  captureLine?.action?.type === 'open_office' && captureLine?.action?.tab === 'labor',
   JSON.stringify(captureLine?.action));
 
 // Both signals: arrears remedy first (bank), never buttonless.

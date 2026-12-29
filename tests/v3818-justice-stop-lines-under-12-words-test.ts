@@ -28,7 +28,7 @@ check('both reasons fire', both.stop && both.reasonsAr.length === 2,
 const bothText = describeJusticeStopAr(both);
 const bothLines = bothText.split('\n');
 check('header is its own short line',
-  bothLines[0] === 'عدالة موقِفة — أصلحها أولًا.', bothText);
+  bothLines[0] === 'العدل واقف — صلّح السبب أولًا.', bothText);
 check('every reason is its own line',
   both.reasonsAr.every((r) => bothLines.includes(r)), bothText);
 check('no joined reasons line remains',
@@ -62,6 +62,6 @@ check('no stop, empty text',
   !none.stop && describeJusticeStopAr(none) === '',
   JSON.stringify(none));
 
-check('version is V3.818', GAME_VERSION === 'V3.818', GAME_VERSION);
+check('version at least V3.818', Number(GAME_VERSION.replace('V3.', '')) >= 818, GAME_VERSION);
 console.log(`\n==== V3.818 JUSTICE STOP LINES: ${pass} passed, ${fail} failed ====`);
 if (fail) process.exit(1);

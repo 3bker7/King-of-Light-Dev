@@ -3556,21 +3556,18 @@ export function computeAdvisorBriefing(
       // V3.1383: high line, never buttonless — arrears open the
       // bank (same place as the arrears line, V3.1379); seat
       // capture alone focuses the capturing owner's own cube.
-      let action: AdvisorAction = { type: 'open_bank' };
-      if (arrearsPoolSilver(input.arrears, input.arrearsSilver) <= 0) {
-        const slots = new Map<number, number>();
-        for (const c of input.cubes) {
-          if (c.privateOwnerId == null || c.degraded) continue;
-          for (const theme of [c.themeId, c.secondThemeId]) {
-            if (theme) slots.set(c.privateOwnerId, (slots.get(c.privateOwnerId) ?? 0) + 1);
-          }
-        }
-        const topOwner = [...slots.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-        const topCube = input.cubes.find((c) =>
-          c.privateOwnerId === topOwner && !c.degraded && (c.themeId || c.secondThemeId));
-        action = topCube ? { type: 'focus_cube', cubeId: topCube.id } : { type: 'open_bank' };
-      }
-      lines.push({ severity: 'high', textAr: describeJusticeStopAr(justice), action });
+      const hasArrears = arrearsPoolSilver(input.arrears, input.arrearsSilver) > 0;
+      const action: AdvisorAction = hasArrears
+        ? { type: 'open_bank' }
+        : { type: 'open_office', tab: 'labor' };
+      const remedyAr = hasArrears
+        ? 'ادفع الأجور المتأخرة من البنك.'
+        : 'راجع مكتب العمل وافتح شغلًا آخر.';
+      lines.push({
+        severity: 'high',
+        textAr: `${describeJusticeStopAr(justice)}\n${remedyAr}`,
+        action,
+      });
     }
   }
 

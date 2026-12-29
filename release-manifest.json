@@ -1,6 +1,6 @@
 {
- "version": "V3.2908",
- "digest": "732e591193a8491b5ed7e7f6567fe250d598d40e4f2f1bb79ac3e403f85826cd",
+ "version": "V3.2909",
+ "digest": "475d83980c5c659cd82053362944cbd3c4ab22bc7a19c16d12f1de048e2b23b1",
  "files": [
   {
    "path": "index.html",
@@ -1288,8 +1288,8 @@
   },
   {
    "path": "src/game/advisor.ts",
-   "sha256": "d853d39362b529341a687c0b8f30ad3fcff04fff4709b1e362c6a8b22d8234ed",
-   "size": 248937,
+   "sha256": "a5e7cbb1aba3ac3dd1d3b7eed35540b33629af6575d76e9c0ce45dc41fb464ac",
+   "size": 248590,
    "class": "src"
   },
   {
@@ -1744,8 +1744,8 @@
   },
   {
    "path": "src/game/kingdomIdentity.ts",
-   "sha256": "277c2e84c5ac7887d40a2f3634beb250471b9df94b96791b91bd99a56f37ee3e",
-   "size": 18679,
+   "sha256": "a34747e6739bef4c8dca4127254e07af2ffc0cd869f1c55a9f163ffe557ce37f",
+   "size": 18676,
    "class": "src"
   },
   {
@@ -2434,7 +2434,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a3ba82b8fefa46a76cd2d8f0aa586ee731ce113d1b0ff8ec68b0cdd397294062",
+   "sha256": "9281dd810dc0093e2ea1f43bc9489713ec86470db1ba102d26be8c207041d816",
    "size": 15543,
    "class": "src"
   },

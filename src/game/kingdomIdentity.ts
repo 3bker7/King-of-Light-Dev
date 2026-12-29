@@ -172,11 +172,11 @@ export function judgeJusticeStop(s: JusticeSignals): JusticeVerdict {
     Math.max(0, Math.floor(s.arrearsGold)) * 100 +
     Math.min(99.5, Math.max(0, Math.round((s.arrearsSilver ?? 0) * 2) / 2));
   if (arrearsSilverTotal > 0) {
-    reasonsAr.push(`متأخرات أجور مجمعة ${formatSilverAr(arrearsSilverTotal)} قائمة`);
+    reasonsAr.push(`أجور متأخرة: ${formatSilverAr(arrearsSilverTotal)}`);
   }
-  if (s.seatCaptureShare > 0.5) reasonsAr.push('أسر مقاعد إنتاجية بيد مالك واحد');
-  if (s.informationCaptureShare > 0.5) reasonsAr.push('احتكار معلومات السوق');
-  if (s.classImpoverished) reasonsAr.push('طبقة محفوظة فقيرة لحفظ الاختلاف');
+  if (s.seatCaptureShare > 0.5) reasonsAr.push('مالك واحد يمسك أغلب أماكن الشغل');
+  if (s.informationCaptureShare > 0.5) reasonsAr.push('مالك واحد يمسك أغلب أخبار السوق');
+  if (s.classImpoverished) reasonsAr.push('طبقة فقيرة عمدًا لحفظ الاختلاف');
   return { stop: reasonsAr.length > 0, reasonsAr };
 }
 
@@ -185,7 +185,7 @@ export function judgeJusticeStop(s: JusticeSignals): JusticeVerdict {
  *  breaking the under-12-words law (احمد 2026-12-17). */
 export function describeJusticeStopAr(v: JusticeVerdict): string {
   if (!v.stop || v.reasonsAr.length === 0) return '';
-  return ['عدالة موقِفة — أصلحها أولًا.', ...v.reasonsAr].join('\n');
+  return ['العدل واقف — صلّح السبب أولًا.', ...v.reasonsAr].join('\n');
 }
 
 export interface PathCellOutcome {
