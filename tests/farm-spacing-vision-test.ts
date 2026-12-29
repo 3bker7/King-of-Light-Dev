@@ -200,13 +200,13 @@ function boardWith(place: Map<number, [ThemeId | null, ThemeId | null]>): Cube[]
   placeT.set(idAt(8, 10), ['shop', null]);
   const cubesT = boardWith(placeT);
   const mgrT = new TransportVisualsManager() as unknown as {
-    buildPoints: (c: Cube[], j: unknown) => Array<{ x: number; z: number }> | null;
+    buildPoints: (c: Cube[], j: unknown) => { points: Array<{ x: number; z: number }> } | null;
   };
   const pts = mgrT.buildPoints(cubesT, {
     id: 1, resource: 'crops', amount: 1, fromKey: `${idAt(8, 8)}:0`,
     toKey: `${idAt(8, 10)}:0`, fromCubeId: idAt(8, 8), toCubeId: idAt(8, 10),
     departTick: 0, arriveTick: 10, carrierCitizenId: null, pathCells: 3,
-  });
+  })?.points;
   const wheatRectT = getBuildingFootprintRect('wheat_farm', 'full', 0, cellToWorldCenter(8, 9));
   check('A transport sack exits source field, 0 crossings of next field after exit',
     !!pts && pts.length > 2 &&
