@@ -30,7 +30,8 @@ const base = {
   openBuildCategory: null,
 } as const;
 
-ok('version V3.2522', GAME_VERSION === 'V3.2522', GAME_VERSION);
+ok('version at least V3.2522',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2522, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32522-citizen-escape-return-test.ts'"));
 

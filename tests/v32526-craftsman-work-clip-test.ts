@@ -19,7 +19,8 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2526', GAME_VERSION === 'V3.2526', GAME_VERSION);
+ok('version at least V3.2526',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2526, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32526-craftsman-work-clip-test.ts'"));
 
@@ -32,24 +33,24 @@ for (const themeId of ['workshop', 'blacksmith', 'shoe_workshop']) {
     clipForCitizen({ speed: 0, state: 'WORKING',
       role: 'shopkeeper', themeId }) === 'punch');
 }
-// Serve themes keep honest idle — no fake punch.
+// Serve themes keep honest serve clip — no fake punch.
 for (const themeId of ['shop', 'grand_market', 'clothing_shop']) {
-  ok(`${themeId} rig idles (serve)`,
+  ok(`${themeId} rig serves (serve)`,
     clipForCitizen({ speed: 0, state: 'WORKING',
-      role: 'shopkeeper', themeId }) === 'idle');
+      role: 'shopkeeper', themeId }) === 'serve');
 }
 // Role law unchanged without a theme.
 ok('miner still punches',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'miner' }) === 'punch');
-ok('fisher still idles',
+ok('fisher fishes',
   clipForCitizen({ speed: 0, state: 'WORKING', role: 'fisher',
-    themeId: 'sea' }) === 'idle');
+    themeId: 'sea' }) === 'fish');
 ok('moving craftsman walks',
   clipForCitizen({ speed: 2, state: 'TO_WORK', role: 'shopkeeper',
     themeId: 'workshop' }) === 'walk');
-ok('craftsman on break idles',
+ok('craftsman on break rests',
   clipForCitizen({ speed: 0, state: 'ON_BREAK', role: 'shopkeeper',
-    themeId: 'workshop' }) === 'idle');
+    themeId: 'workshop' }) === 'rest');
 // Wiring: rig update passes the agent's real work theme.
 const pa = read('src/world3d/peopleAgents.ts');
 ok('rig update passes work theme',

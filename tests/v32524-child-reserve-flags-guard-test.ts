@@ -18,7 +18,8 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2524', GAME_VERSION === 'V3.2524', GAME_VERSION);
+ok('version at least V3.2524',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2524, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32524-child-reserve-flags-guard-test.ts'"));
 

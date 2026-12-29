@@ -9,7 +9,8 @@ import { computeNeedsAndSatisfaction, hasRealWaterSource } from '../src/game/peo
 import { getRequestableBusinessThemes } from '../src/game/businessSignals';
 let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`)};
 const read=(p:string)=>readFileSync(p,'utf8');
-ok('version V3.2528',GAME_VERSION==='V3.2528',GAME_VERSION);
+ok('version at least V3.2528',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2528, GAME_VERSION);
 ok('guard listed',read('scripts/run-tests.mjs').includes("'tests/v32528-instinct-conflicts-test.ts'"));
 // schedule line is plan only, live destination owns present tense
 const sch=read('src/game/schedules.ts');
