@@ -2668,6 +2668,7 @@ export const CURATED = [
   'tests/v33121-carpentry-decision-test.ts',
   'tests/v33122-sample-f-test.ts',
   'tests/v33123-registry-3122-test.ts',
+  'tests/v33124-smithing-decision-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
