@@ -112,3 +112,9 @@
 - V3.3114 sample e: economy tests unlisted parked frozen; embassy/entry/exploits green. Batch V3.3110-V3.3117: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3116 bakingDecision ذكاء مواطنين مدمج. Batch V3.3110-V3.3117: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3118 farm remeasure after 180s cooldown moving 51.1 statue 16.8 overlap 6.1 frame 1.224 named 41/2; conversation cooldown 210s.
+- V3.3119 owner HUD advisor founder name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3120 owner night sky horizon warm-dark readable not blue-grey, noon unchanged. No owner closure without Ahmed phone.
+- V3.3121 carpentryDecision ذكاء مواطنين مدمج.
+- V3.3122 sample f: family/flax/food/foundations/frame/fullscreen-first green; farm/free-space 20/11/fullscreen-mobile 62/10 named failing not promoted. Batch V3.3118-V3.3125: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
