@@ -2410,6 +2410,7 @@ export const CURATED = [
   'tests/v32944-street-stroll-substitute-test.ts',
   'tests/v32945-family-current-law-test.ts',
   'tests/v32946-food-channel-current-law-test.ts',
+  'tests/v32947-promo-rules-source-test.ts',
 ];
 
 function allLegacy() {

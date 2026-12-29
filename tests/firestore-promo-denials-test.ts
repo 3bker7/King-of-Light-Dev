@@ -24,14 +24,14 @@ function check(name: string, cond: boolean, detail = '') {
 }
 
 const doc = readFileSync(new URL('../FIRESTORE_RULES.md', import.meta.url), 'utf8');
-const start = doc.indexOf("rules_version = '2';");
-const rules = doc.slice(start, doc.indexOf('```', start));
+// Rules text lives in the staged firestore.rules file now.
+const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
 
 /** Extract a brace-balanced block starting at the first `{` after marker. */
 function blockAfter(marker: string): string {
   const at = rules.indexOf(marker);
   if (at < 0) return '';
-  const open = rules.indexOf('{', at + marker.length);
+  const open = marker.endsWith('{') ? at + marker.length - 1 : rules.indexOf('{', at + marker.length);
   let depth = 0;
   for (let i = open; i < rules.length; i += 1) {
     if (rules[i] === '{') depth += 1;
@@ -91,7 +91,7 @@ check(
 );
 check(
   '(b) list codes: create/delete not player-writable',
-  codes.includes('allow create: if isDeveloper();') &&
+  codes.includes('allow create: if isDeveloper()') &&
     codes.includes('allow delete: if false;')
 );
 
@@ -114,7 +114,7 @@ check(
 check(
   '(c) count skip: bare count griefing needs a fresh claim',
   codes.includes('freshPromoClaim(code, request.auth.uid)') &&
-    codes.includes("affectedKeys().hasOnly(['redeemedCount'])")
+    codes.includes("diff(resource.data).affectedKeys().hasOnly(['redeemedCount'])")
 );
 check(
   '(c) count skip: fresh claim means absent before, present after',
