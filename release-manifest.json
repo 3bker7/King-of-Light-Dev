@@ -1,6 +1,6 @@
 {
- "version": "V3.2966",
- "digest": "e7906f05f44a88610674528bc2672c19b5ec28b55e8a104bbc0946483870ed43",
+ "version": "V3.2967",
+ "digest": "533e49e744bdc84ff505d3a276bed86470f97a270c596365aa99cc004bb56d10",
  "files": [
   {
    "path": "index.html",
@@ -246,6 +246,12 @@
    "path": "src/ai/noor-brain/Culture.ts",
    "sha256": "2b8bfb7fa09462c46353594b7e73b3689e5077920fa46e1028d10804d79d806a",
    "size": 44864,
+   "class": "src"
+  },
+  {
+   "path": "src/ai/noor-brain/Decide.ts",
+   "sha256": "0f1024168bf21ef5cf3bf873a89f6536f2e56a73ab2075327fbbffbb50d3b8d6",
+   "size": 2402,
    "class": "src"
   },
   {
@@ -2434,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8cdab9bac83504eef1a6f7539914369bdc006ba78f62ec8805ada59e0b1715ef",
+   "sha256": "b83cc4dfad2647a51de418b6718848fd388d3713cbcdbc0f27e389e94e8a08e5",
    "size": 15543,
    "class": "src"
   },
