@@ -16,7 +16,7 @@
 //    method — parse the real BoxGeometry arguments in buildings.ts):
 //    door top >= 90% of an adult's height in BOTH house variants,
 //    house totals keep the ~1:2 citizen:house silhouette
-//  - anchor: fresh-kingdom satisfaction EXACTLY 85
+//  - anchor: fresh-kingdom satisfaction EXACTLY 95
 import { readFileSync } from 'node:fs';
 import { createFreshGameState } from '../src/game/gameState';
 import {
@@ -361,8 +361,8 @@ const illness = (stage: 1 | 2 | 3, over: Partial<CitizenIllness> = {}): CitizenI
 {
   const s = createFreshGameState(21);
   check(
-    'anchor: fresh-kingdom satisfaction is exactly 85',
-    s.satisfaction === 85,
+    'anchor: fresh-kingdom satisfaction is exactly 95',
+    s.satisfaction === 95,
     `got ${s.satisfaction}`
   );
 }
