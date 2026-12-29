@@ -2609,6 +2609,7 @@ export const CURATED = [
   'tests/v33070-hud-viewport-budget-test.ts',
   'tests/v33071-night-fog-warm-test.ts',
   'tests/v33072-farm-conversation-short-test.ts',
+  'tests/v33073-hygiene-decision-test.ts',
   'tests/v3882-search-advisor-tabs-test.ts',
   'tests/v3883-search-goals-tabs-test.ts',
   'tests/v3884-search-world-names-test.ts',
