@@ -24,3 +24,7 @@
 - ChatGPT topBarViewport: https://chatgpt.com/c/6b33bc05-d6d0-83ea-a0df-df911ed8a895 — مستلم فحص.
 - DeepSeek deterministicCitizenInvestment: https://chat.deepseek.com/a/chat/s/9af3186d-dd01-4e64-9b1b-910a93385dbe — مستلم فحص.
 - Instinct culturalMovementGate ملفات Telegram 37 — مستلم فحص.
+- بيرو V3.3000 farm statue local mill radii — مدمج ومختبر، farm-spacing إعادة قياس لاحقة.
+- بيرو V3.3001 workDecision + V3.3007 socialDecision في NoorBrain Decide — مدمج ومختبر.
+- بيرو V3.3002 advisor panel 78dvh cap — مدمج ومختبر.
+- عينة p/s ترقية V3.3003–V3.3006 — probabilities/production/seed/signin/signout/silver/system-notices.

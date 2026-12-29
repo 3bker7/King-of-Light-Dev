@@ -2540,6 +2540,7 @@ export const CURATED = [
   'tests/v33005-sample-s-signout-silver-test.ts',
   'tests/v33006-sample-s-notices-test.ts',
   'tests/v33007-social-decision-test.ts',
+  'tests/v33008-registry-update-test.ts',
   'tests/system-notices-test.ts',
   'tests/signout-error-test.ts',
   'tests/silver-prices-test.ts',
