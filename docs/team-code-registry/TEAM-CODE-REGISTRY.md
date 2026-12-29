@@ -67,3 +67,5 @@
 - V3.3059 waterDecision ذكاء مواطنين مدمج.
 - V3.3060 advisor help popover cap 78dvh all orientations.
 - V3.3061 sample y promoted search advisor/goals/world/market pins healed; v3881 named failing, objective/payroll named failing.
+- V3.3063 foodDecision ذكاء مواطنين مدمج.
+- V3.3064 portrait goals/province panels cap 78dvh.

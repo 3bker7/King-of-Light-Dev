@@ -2601,6 +2601,7 @@ export const CURATED = [
   'tests/v33062-registry-3061-test.ts',
   'tests/v33063-food-decision-test.ts',
   'tests/v33064-portrait-panels-cap-test.ts',
+  'tests/v33065-registry-3064-test.ts',
   'tests/v3882-search-advisor-tabs-test.ts',
   'tests/v3883-search-goals-tabs-test.ts',
   'tests/v3884-search-world-names-test.ts',
