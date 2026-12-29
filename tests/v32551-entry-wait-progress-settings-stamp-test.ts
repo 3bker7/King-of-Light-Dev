@@ -21,7 +21,8 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const entry = read('src/components/EntryExperience.tsx');
 const modals = read('src/components/Modals.tsx');
 
-ok('version V3.2574', GAME_VERSION === 'V3.2574', GAME_VERSION);
+ok('version at least V3.2574',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2574, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32551-entry-wait-progress-settings-stamp-test.ts'"));
 

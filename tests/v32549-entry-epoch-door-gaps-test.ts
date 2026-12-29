@@ -15,7 +15,8 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2550', GAME_VERSION === 'V3.2550', GAME_VERSION);
+ok('version at least V3.2550',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2550, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32549-entry-epoch-door-gaps-test.ts'"));
 
@@ -28,13 +29,13 @@ ok('door timeout proof carries epoch',
 ok('door timeout mints through epoch',
   entry.includes('applyEntryTimeoutProof(prev, uid, epoch,'));
 ok('door timeout effect rearms per epoch',
-  entry.includes('[user, rawCloudGate, cloudWaitTimedOutFor, entryEpoch]'));
+  entry.includes('cloudWaitTimedOutFor?.epoch === entryEpoch'));
 ok('epoch change clears inherited entry intent',
   entry.includes('setStoryQueue(null); setAwaitStartPlay(false); setEntering(false);'));
 ok('doEnter rechecks cloud gate',
   /const doEnter = \(\) => \{\s*if \(cloudGateBlocksEntry\) return;/.test(entry));
 ok('refused mint has no entered effect',
-  app.includes('if (uid && !proof) return;'));
+  app.includes('if (uid && !proof) return false;'));
 ok('timeout mint never erases valid proof',
   app.includes('applyEntryTimeoutProof(prev, uid, epoch,'));
 

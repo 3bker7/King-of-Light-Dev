@@ -18,7 +18,8 @@ const ok = (n: string, c: boolean, d = '') => {
 };
 const read = (p: string) => readFileSync(p, 'utf8');
 
-ok('version V3.2554', GAME_VERSION === 'V3.2554', GAME_VERSION);
+ok('version at least V3.2554',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2554, GAME_VERSION);
 ok('guard listed', read('scripts/run-tests.mjs').includes(
   "'tests/v32554-serve-tend-mill-drift-test.ts'"));
 
@@ -47,8 +48,8 @@ if (typeof radii === 'function') {
 }
 const src = read('src/world3d/peopleAgents.ts');
 ok('stepMill uses action-aware cap and radii',
-  src.includes('millAnchorCap(a.state, crowdedEscape, millAction)') &&
-  src.includes('millRadii(a.state, crowdedEscape, millAction)'));
+  src.includes('millAnchorCap(a.state, crowdedEscape, millAction, a.workSpot?.themeId)') &&
+  src.includes('millRadii(a.state, crowdedEscape, millAction, a.workSpot?.themeId)'));
 
 let sim: any = createFreshGameState(1_700_000_000_000, 4242);
 for (let i = 0; i < 60; i++)
