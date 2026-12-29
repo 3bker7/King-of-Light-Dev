@@ -422,3 +422,15 @@ export function charityDecision(
   const top = scoreActions(citizen, funds)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Water: real thirst urgency (>=0.5) seeks a feasible
+ *  affordable drink; critical hunger comes first and no
+ *  drink is taken on invented money. Deterministic. */
+export function waterDecision(
+  citizen: CitizenState, sources: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.thirst ?? 0) < 0.5) return null;
+  const top = scoreActions(citizen, sources)[0];
+  return top && top.score > 0 ? top : null;
+}
