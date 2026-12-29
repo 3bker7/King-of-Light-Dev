@@ -303,3 +303,17 @@ export function healthDecision(
   const top = scoreActions(citizen, remedies)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Commute: tired citizens pay for relief only with real
+ *  money; rested citizens take the free feasible way. */
+export function commuteDecision(
+  citizen: CitizenState, ways: readonly OfferedAction[],
+): ScoredAction | null {
+  const ranked = scoreActions(citizen, ways).filter((r) => r.score > 0);
+  if (clamp01(citizen.needs.energy ?? 0) < 0.5) {
+    const costOf = new Map(ways.map((w) => [w.id, w.cost ?? 0]));
+    ranked.sort((x, y) => (costOf.get(x.id) ?? 0) - (costOf.get(y.id) ?? 0) ||
+      y.score - x.score);
+  }
+  return ranked[0] ?? null;
+}
