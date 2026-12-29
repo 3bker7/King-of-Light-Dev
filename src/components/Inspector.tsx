@@ -3122,7 +3122,7 @@ export function Inspector({
                         <Landmark className="w-3.5 h-3.5 shrink-0" />
                         <span>ملكية خاصة</span>
                       </span>
-                      <span className="text-xs font-extrabold text-[#2B2118] truncate">
+                      <span className="text-xs font-extrabold text-[#2B2118] line-clamp-2 break-words min-w-0">
                         المالك: {owner?.name ?? 'مواطن'}
                       </span>
                     </div>
