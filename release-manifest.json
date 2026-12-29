@@ -1,6 +1,6 @@
 {
- "version": "V3.3158",
- "digest": "1a044bcfa300d32d7e7fbf51754a1e25438d65aa7a15d535478ee2fd78c052a3",
+ "version": "V3.3159",
+ "digest": "539df04a37dc7a75f71d22a8d5df1e8a3a59916d2d236443859c816df42db385",
  "files": [
   {
    "path": "index.html",
@@ -1108,8 +1108,8 @@
   },
   {
    "path": "src/components/PrayerBanner.tsx",
-   "sha256": "d588c94d8cbe2722a5a7d9adbda26277444c1f001631cfb501a441bf50e50a18",
-   "size": 2374,
+   "sha256": "6666a6dd664e363a1a9d9b22747cda54617e688fec7d7d5a3d41d6ec58b583ac",
+   "size": 2390,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b904fa7a6b136e19328f55e12af3ea80e7fdafe23a55c8a7324dbbe5766d2cad",
+   "sha256": "2fb42894ad32a8afbd111acf57be35054d28c3b8e446d7c57f24f3dee66e9ba0",
    "size": 15543,
    "class": "src"
   },
