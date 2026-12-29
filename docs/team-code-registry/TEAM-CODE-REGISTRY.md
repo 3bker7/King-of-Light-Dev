@@ -142,3 +142,5 @@
 - V3.3144 owner night sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3145 glassDecision ذكاء مواطنين مدمج.
 - V3.3146 sample i: inheritance green; v3848 short-lines 10/12 named unlisted failing not promoted. Batch V3.3142-V3.3149: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3148 leatherDecision ذكاء مواطنين مدمج. Batch V3.3142-V3.3149: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
