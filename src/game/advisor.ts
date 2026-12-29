@@ -39,7 +39,7 @@ import {
 import { buildThemeRemedy, remedyLabelForAction } from './remedies';
 import { adviceAvailability } from './adviceAvailability';
 import { playerLevelFromState } from './personalGoals';
-import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, clothesThemAr, contractsCountAr, contractsObjectCountAr, countedNounAr, countedVerbAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, stoppedPlacesCountAr, teachesThemAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
+import { adsCountAr, buildingsCountAr, childrenCountAr, citizensCountAr, citizensObjectCountAr, clothesThemAr, contractsCountAr, contractsObjectCountAr, countedNounAr, countedVerbAr, daysCountAr, deceasedCountAr, familiesCountAr, faxesCountAr, gravesCountAr, injuriesCountAr, linesCountAr, monthsCountAr, movementsCountAr, newcomersCountAr, newcomersWaitingCountAr, outfitSetsCountAr, patientsCountAr, plotsCountAr, pointsCountAr, reportsCountAr, resumesCountAr, resumesWaitingCountAr, routesCountAr, seekersCountAr, stoppedPlacesCountAr, teachesThemAr, theftsCountAr, timesObjectCountAr, unemployedCountAr, unitsObjectCountAr, workersCountAr, workersObjectCountAr } from './countNounAr';
 import { computeEmploymentCounts } from './workerCounts';
 import { satisfactionReasons } from './hudDetails';
 import { HUMAN_NEEDS } from './humanNeeds';
@@ -3181,33 +3181,32 @@ export function adviseFax(fax: OfficeFax, state: GameState): FaxAdvice {
     }
   }
 
-  let recommendedTheme: ThemeId = 'farm';
-  let bucketLabel = 'المزارع';
-  if (
-    playerLevelFromState(state) >= 2 &&
-    professionalCount > physicalCount &&
-    professionalCount >= socialCount
-  ) {
-    recommendedTheme = 'workshop';
-    bucketLabel = 'الورش الحرفية';
-  } else if (
-    playerLevelFromState(state) >= 2 &&
-    socialCount > physicalCount &&
-    socialCount > professionalCount
-  ) {
-    recommendedTheme = 'shop';
-    bucketLabel = 'المحلات والخدمات';
+  const buckets = [
+    { themeId: 'farm' as ThemeId, label: 'المزارع', count: physicalCount },
+    { themeId: 'workshop' as ThemeId, label: 'الورش', count: professionalCount },
+    { themeId: 'shop' as ThemeId, label: 'المحلات والخدمات', count: socialCount },
+  ].sort((a, b) => b.count - a.count);
+  const bucket = buckets[0];
+  const themeName = STRINGS.themes[bucket.themeId]?.name ?? bucket.themeId;
+  const unlockLevel = THEMES[bucket.themeId]?.unlockLevel ?? 1;
+  const seekersAr = bucket.count === 1 ? 'باحث واحد' : bucket.count === 2 ? 'باحثان' : seekersCountAr(bucket.count);
+  const fitVerbAr = bucket.count === 1 ? 'يناسب' : bucket.count === 2 ? 'يناسبان' : 'يناسبون';
+  if (playerLevelFromState(state) < unlockLevel) {
+    return {
+      dataAr,
+      recommendationAr: `${seekersAr} ${fitVerbAr} ${bucket.label} — تُفتح بالمستوى ${unlockLevel}`,
+      action: { type: 'none' },
+      resolved: false,
+    };
   }
-
-  const themeName = STRINGS.themes[recommendedTheme]?.name ?? recommendedTheme;
   return {
     dataAr,
-    recommendationAr: `أعلى طلب توظيف في ${bucketLabel} — يُنصح ببناء ${themeName}`,
-    action: { type: 'arm_theme', themeId: recommendedTheme },
+    recommendationAr: `${seekersAr} ${fitVerbAr} ${bucket.label} — ابنِ ${themeName}`,
+    action: { type: 'arm_theme', themeId: bucket.themeId },
     remedies: [
       {
-        labelAr: `ببناء ${themeName}`,
-        action: { type: 'arm_theme', themeId: recommendedTheme },
+        labelAr: `ابنِ ${themeName}`,
+        action: { type: 'arm_theme', themeId: bucket.themeId },
       },
     ],
     resolved: false,

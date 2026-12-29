@@ -2048,6 +2048,7 @@ export const CURATED = [
   'tests/v32904-land-card-decimal-gold-test.ts',
   'tests/v32905-bank-networth-ratio-truth-test.ts',
   'tests/v32906-neighbours-healed-test.ts',
+  'tests/v32907-advisor-labor-demand-evidence-test.ts',
   'tests/advisor-daily-test.ts',
   'tests/v31252-night-darker-test.ts',
   'tests/v31247-no-status-jewels-test.ts',
