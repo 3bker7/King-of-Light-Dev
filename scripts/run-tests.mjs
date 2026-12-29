@@ -2528,6 +2528,8 @@ export const CURATED = [
   'tests/v32994-screens-registry-test.ts',
   'tests/v32995-conversation-approach-cap-test.ts',
   'tests/v32996-safety-decision-test.ts',
+  'tests/production-ledger-test.ts',
+  'tests/v32997-production-ledger-promote-test.ts',
   'tests/perf-merge-test.ts',
   'tests/perf-deep-test.ts',
   'tests/people-version-test.ts',
