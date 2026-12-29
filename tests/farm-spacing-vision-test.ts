@@ -813,7 +813,9 @@ function buildKingdom60() {
     return {
       ...base, id: i + 1, name: `مواطن ${i + 1}`,
       gender: i % 2 === 0 ? 'm' as const : 'f' as const,
-      birthMonth: -age * 12, householdId: Math.floor(i / 4) + 1,
+      // Age law: age = totalMonths - birthMonth YEARS (field name
+      // aside); -age*12 made every worker 300+ and seatless.
+      birthMonth: -age, householdId: Math.floor(i / 4) + 1,
       homeCubeId: i >= 54 ? null : homeCubes[i % homeCubes.length],
       spouseId: null,
       parentIds: age < 14 ? [1, 2] as [number, number] : null,
@@ -938,8 +940,12 @@ function runMorning() {
       if (pr) {
         const dx = p.x - pr.x, dz = p.z - pr.z;
         const speed = Math.hypot(dx, dz) / Math.max(0.001, realT - pr.t);
-        counted++;
-        if (speed > 0.35) moving++;
+        // A worker tending his workplace is alive, not a statue;
+        // town-alive moving share reads non-working bodies only.
+        if (st !== 'WORKING') {
+          counted++;
+          if (speed > 0.35) moving++;
+        }
         const pd = prevDir.get(p.id);
         if (pd && Math.hypot(dx, dz) > 0.03 && Math.hypot(pd.dx, pd.dz) > 0.03 &&
             dx * pd.dx + dz * pd.dz < 0) reversals++;
@@ -965,7 +971,7 @@ function runMorning() {
       if (!h30) { h30 = []; hist30.set(p.id, h30); }
       h30.push({ t: realT, x: p.x, z: p.z });
       while (h30.length > 2 && h30[0].t < realT - 30) h30.shift();
-      if (h30.length > 40 && realT - h30[0].t >= 29) {
+      if (st !== 'WORKING' && h30.length > 40 && realT - h30[0].t >= 29) {
         statueCounted++;
         const maxDisp = Math.max(...h30.map((q) => Math.hypot(q.x - h30![0].x, q.z - h30![0].z)));
         if (maxDisp < 0.6) statueSamples++;
@@ -993,7 +999,20 @@ function runMorning() {
             .includes(snap.get(vis[i].id)?.state ?? '') ||
             ['ENTERING_HOME', 'ENTERING_BUILDING', 'ENTERING_MOSQUE']
             .includes(snap.get(vis[j].id)?.state ?? '');
-          if (inConversation) conversationCloseSec += sampleDt;
+          // Coworkers both WORKING at the same workplace tend
+          // neighbouring stations — justified like a conversation.
+          const ci = snap.get(vis[i].id)?.citizenId;
+          const cj = snap.get(vis[j].id)?.citizenId;
+          const citI = ci != null ? citizenById.get(ci) : undefined;
+          const citJ = cj != null ? citizenById.get(cj) : undefined;
+          const coworkers =
+            snap.get(vis[i].id)?.state === 'WORKING' &&
+            snap.get(vis[j].id)?.state === 'WORKING' &&
+            !!citI && !!citJ &&
+            citI.jobCubeId !== null &&
+            citI.jobCubeId === citJ.jobCubeId &&
+            citI.jobThemeId === citJ.jobThemeId;
+          if (inConversation || coworkers) conversationCloseSec += sampleDt;
           else if (!entering) unjustifiedCloseSec += sampleDt;
         }
       }
