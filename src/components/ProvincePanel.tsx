@@ -240,7 +240,7 @@ export function ProvincePanel({
                     <span
                       className={`w-2.5 h-2.5 rounded-full shrink-0 border border-black/20 ${dotClass}`}
                     />
-                    <span className="text-xs font-extrabold text-[#2B2118] truncate">
+                    <span className="text-xs font-extrabold text-[#2B2118] line-clamp-2 break-words min-w-0">
                       {formatProvinceTitle(prov.nameAr)}
                     </span>
                   </div>
