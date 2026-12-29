@@ -870,6 +870,11 @@ export function waitingRetrySeconds(id: number, gameDay: number): number {
  * Talk is 7s; blocked approach now drains at half rate, so
  * the pair parts within 14s and milling resumes. */
 export function conversationTalkSeconds(): number { return 5; } // V3.3072 remeasure moving48.3 statue17.8: shorter talk, milling resumes sooner
+/** V3.3078 farm remeasure after 5s talk: moving 51.2 statue
+ * 16.1 overlap 794 frame 5.785 named 39/4. Pairs re-formed
+ * after only 30s, stacking statue time; cooldown 60s spreads
+ * talk out and milling resumes between conversations. */
+export function conversationCooldownSeconds(): number { return 60; }
 export function campDwellSeconds(unit: number): number {
   const u = Number.isFinite(unit) ? Math.min(1, Math.max(0, unit)) : 0.5;
   return 5 + u * 9;
@@ -3206,11 +3211,11 @@ export class PeopleAgentsManager {
       if (!valid || a.conversationTimer <= 0) {
         if (partner && partner.conversationPartnerId === a.id) {
           partner.conversationPartnerId = null;
-          partner.conversationCooldown = 30;
+          partner.conversationCooldown = conversationCooldownSeconds();
           if (a.id < partner.id) this.conversationsEnded++;
         }
         a.conversationPartnerId = null;
-        a.conversationCooldown = 30;
+        a.conversationCooldown = conversationCooldownSeconds();
       }
     }
     this.conversationCheckTimer -= dt;
