@@ -49,8 +49,8 @@ ok('settings stamp tagged obstacle',
   read('src/components/Modals.tsx').includes(
     'settings-build-stamp'));
 ok('old version pin removed',
-  !read('tests/v32561-signed-in-uid-test.ts').includes(
-    "GAME_VERSION==='V3.2561'"));
+  !/GAME_VERSION\s*===\s*'V3\.2561'/.test(
+    read('tests/v32561-signed-in-uid-test.ts')));
 let sim:any=createFreshGameState(1_700_000_000_000,4242);
 for(let i=0;i<60;i++)sim=gameReducer(sim,{type:'TICK'} as any);
 ok('60 tick simulation sound',Number.isFinite(sim.gold));

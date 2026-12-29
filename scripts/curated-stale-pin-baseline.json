@@ -2,12 +2,6 @@
  "recordedAtVersion": "V3.2740",
  "reason": "provenance version pins predating ratchet; shrink-only, new stale pins fail check:curated",
  "files": [
-  "tests/v32562-entry-button-stamp-test.ts",
-  "tests/v32563-carpenter-saw-station-test.ts",
-  "tests/v3902-satisfaction-collapse-floor-pin-test.ts",
-  "tests/v3904-build-category-search-literal-test.ts",
-  "tests/v3907-play-hour-ready-same-tick-test.ts",
-  "tests/v3919-advisor-derived-marriage-limits-test.ts",
   "tests/v3920-bank-source-istisna-terms-pin-test.ts",
   "tests/v3921-world-bourse-closed-declared-test.ts",
   "tests/v3922-clinic-shop-limits-declared-test.ts",

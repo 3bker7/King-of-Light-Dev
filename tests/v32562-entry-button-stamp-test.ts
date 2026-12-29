@@ -17,14 +17,15 @@ const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;
 const entry=readFileSync('src/components/EntryExperience.tsx','utf8');
 const app=readFileSync('src/App.tsx','utf8');
 const overlay=readFileSync('src/components/TutorialOverlay.tsx','utf8');
-ok('version V3.2574',GAME_VERSION==='V3.2574',GAME_VERSION);
+ok('version at least V3.2574',
+  Number(GAME_VERSION.replace('V3.', '')) >= 2574, GAME_VERSION);
 ok('guard listed',readFileSync('scripts/run-tests.mjs','utf8')
   .includes("'tests/v32562-entry-button-stamp-test.ts'"));
 ok('feature list always rendered, hidden pre-auth',
-  entry.includes('entry-feature-list mt-4 space-y-2.5 ${authResolved ? \'\' : \'invisible\'}')
+  entry.includes("entry-feature-list mt-4 space-y-2.5 ${authFaceSettled ? '' : 'invisible'}") && entry.includes('const authFaceSettled = authResolved || (authFaceTimedOut && !user)')
   && !entry.includes('{authResolved && (\n              <ul className="entry-feature-list'));
 ok('feature list aria-hidden pre-auth',
-  entry.includes('aria-hidden={!authResolved}'));
+  entry.includes('aria-hidden={!authFaceSettled}'));
 ok('pending note slot reserved',
   entry.includes('entry-auth-note-slot mt-4 min-h-5'));
 ok('stamp tagged',app.includes('data-ui="build-stamp"'));

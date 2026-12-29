@@ -20,7 +20,7 @@ for (const [key, label] of Object.entries(STRINGS.categories)) {
 }
 check('synonym رعاية finds welfare section',
   /build-welfare'[^}]*keys: '[^']*رعاية/.test(search));
-check('version bumped', GAME_VERSION === 'V3.904', GAME_VERSION);
+check('version at least V3.904', Number(GAME_VERSION.replace('V3.', '')) >= 904, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3904 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

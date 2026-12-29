@@ -38,7 +38,7 @@ const readyId = `play60:${openGoalPeriodKeys(now).dayKey}`;
 check('hour goal ready in the same tick',
   (after.openGoals?.ready ?? []).includes(readyId),
   JSON.stringify(after.openGoals?.ready));
-check('version bumped', GAME_VERSION === 'V3.907', GAME_VERSION);
+check('version at least V3.907', Number(GAME_VERSION.replace('V3.', '')) >= 907, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3907 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);

@@ -15,7 +15,7 @@ function ok(cond: boolean, label: string, extra?: unknown): void {
   else { failures++; console.error(`  FAIL — ${label}`, extra ?? ''); }
 }
 
-ok(GAME_VERSION === 'V3.919', `version stamped V3.919 (${GAME_VERSION})`);
+ok(Number(GAME_VERSION.replace('V3.', '')) >= 919, `version at least V3.919 (${GAME_VERSION})`);
 
 // Execution: derived report sections are empty by construction.
 const derived = deriveDailyBriefingFromRecords({
@@ -44,7 +44,7 @@ ok(overlay.includes('dailyReport.derived'),
 ok(MAX_MARRIAGES_PER_MONTH === 3, 'marriage cap is 3/month');
 const marriageSrc = readFileSync(
   new URL('../src/game/marriageOffice.ts', import.meta.url), 'utf8');
-ok(marriageSrc.includes('بحد أقصى ${MAX_MARRIAGES_PER_MONTH} عقود'),
+ok(marriageSrc.includes('بحد أقصى ${contractsCountAr(MAX_MARRIAGES_PER_MONTH)}'),
   'face: monthly marriage cap declared');
 ok(marriageSrc.includes('وشغل أو سيرتان نشطتان'),
   'face: work or two active CVs declared');

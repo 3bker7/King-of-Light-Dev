@@ -29,7 +29,7 @@ const healthy = computeNeedsAndSatisfaction(
 );
 check('control healthy kingdom well above collapse',
   healthy.satisfaction > 50, `sat=${healthy.satisfaction}`);
-check('version bumped', GAME_VERSION === 'V3.902', GAME_VERSION);
+check('version at least V3.902', Number(GAME_VERSION.replace('V3.', '')) >= 902, GAME_VERSION);
 
 console.log(fail ? `${fail} FAIL (${pass} pass)` : `v3902 ok ${pass}/${pass}`);
 process.exit(fail ? 1 : 0);
