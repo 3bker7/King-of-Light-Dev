@@ -2404,6 +2404,7 @@ export const CURATED = [
   'tests/v32938-dissimilarity-current-law-test.ts',
   'tests/v32939-clock-current-law-test.ts',
   'tests/v32940-dissimilarity2c-fixture-test.ts',
+  'tests/v32941-frame-pacing-current-law-test.ts',
 ];
 
 function allLegacy() {
