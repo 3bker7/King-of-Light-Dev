@@ -2425,6 +2425,14 @@ export const CURATED = [
   'tests/capacity-ledger-test.ts',
   'tests/causes-ui-test.ts',
   'tests/v32949-curated-audit-bank-test.ts',
+  'tests/chains-test.ts',
+  'tests/chains2-test.ts',
+  'tests/citizen-bunching-test.ts',
+  'tests/citizen-crowding-test.ts',
+  'tests/class-test.ts',
+  'tests/clock-12h-test.ts',
+  'tests/clock-test.ts',
+  'tests/v32950-curated-chains-citizen-test.ts',
 ];
 
 function allLegacy() {

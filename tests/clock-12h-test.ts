@@ -135,7 +135,7 @@ for (const [minute, expected] of boundary) {
   const themeByCubeId: Record<number, string> = { 118: 'bakery', 129: 'quarry' };
   const base: any = {
     ...rawBase,
-    cubes: rawBase.cubes.map((c: any) => (themeByCubeId[c.id] ? { ...c, themeId: themeByCubeId[c.id] } : c)),
+    cubes: rawBase.cubes.map((c: any) => (themeByCubeId[c.id] ? { ...c, owner: 'player', themeId: themeByCubeId[c.id], secondThemeId: null } : c)),
   };
   const TM = base.totalMonths;
   const atMinute = (st: any, minute: number) => ({ ...st, clock: { secondsOfDay: minute * 60, totalGameSeconds: ((minute * 60 - 8 * 3600) + 86400) % 86400 } });
@@ -143,8 +143,9 @@ for (const [minute, expected] of boundary) {
     ...base.citizens[0], id, householdId: 9000 + id, spouseId: null,
     birthMonth: TM - 30, jobCubeId: null, jobThemeId: null, ...patch,
   });
-  const baker = mkCit(201, { jobCubeId: 118, jobThemeId: 'bakery' });
-  const quarryman = mkCit(203, { jobCubeId: 129, jobThemeId: 'quarry' });
+  const baker = mkCit(201, { jobCubeId: 118, jobSlot: 0, jobThemeId: 'bakery' });
+  const quarryman = mkCit(203, { jobCubeId: 129, jobSlot: 0, jobThemeId: 'quarry' });
+  base.citizens = [...base.citizens, baker, quarryman];
   const has24h = (s: string) => /(^|\D)(0\d|1[3-9]|2[0-3]):[0-5]\d(\D|$)/.test(s);
   const has12h = (s: string) => /\b(1[0-2]|[1-9]):[0-5]\d (صباحًا|مساءً)/.test(s);
   const line1 = formatCitizenScheduleLineAr(baker, atMinute(base, 420));
