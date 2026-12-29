@@ -2505,6 +2505,7 @@ export const CURATED = [
   'tests/noor-brain-grammar-test.ts',
   'tests/v32978-noorbrain-promote4-test.ts',
   'tests/v32979-decision-memory-test.ts',
+  'tests/v32980-objectives-panel-test.ts',
   'tests/noor-brain-economy-advisor-test.ts',
   'tests/noor-brain-demography-test.ts',
   'tests/noor-brain-divergence-trace-test.ts',
