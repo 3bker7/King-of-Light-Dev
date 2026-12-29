@@ -394,3 +394,17 @@ export function savingsDecision(
   const top = scoreActions(citizen, banks)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Leisure: real belonging urgency (>=0.4) in a rested citizen
+ *  seeks a feasible affordable venue; exhaustion and critical
+ *  hunger/thirst come first, no invented money. */
+export function leisureDecision(
+  citizen: CitizenState, venues: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.thirst ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.energy ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.belonging ?? 0) < 0.4) return null;
+  const top = scoreActions(citizen, venues)[0];
+  return top && top.score > 0 ? top : null;
+}
