@@ -2446,6 +2446,15 @@ export const CURATED = [
   'tests/v32953-farm-spacing-fixture-current-law-test.ts',
   'tests/citizen-motion2-test.ts',
   'tests/v32954-citizen-motion2-curated-test.ts',
+  'tests/dev-console-test.ts',
+  'tests/dev-dashboard-test.ts',
+  'tests/dev-news-test.ts',
+  'tests/developer-mode-test.ts',
+  'tests/dissimilarity-test.ts',
+  'tests/dissimilarity2c-test.ts',
+  'tests/dynamic-land-build-test.ts',
+  'tests/dynamic-quality-test.ts',
+  'tests/v32955-curated-dev-dynamic-test-test.ts',
 ];
 
 function allLegacy() {
