@@ -144,3 +144,9 @@
 - V3.3146 sample i: inheritance green; v3848 short-lines 10/12 named unlisted failing not promoted. Batch V3.3142-V3.3149: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3148 leatherDecision ذكاء مواطنين مدمج. Batch V3.3142-V3.3149: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3150 farm remeasure after 240s cooldown moving 50.6 statue 15.9 overlap 11.1 frame 1.800 named 41/2; conversation cooldown 270s.
+- V3.3151 owner HUD relation name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3152 owner night hemi sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3153 saltDecision ذكاء مواطنين مدمج.
+- V3.3154 sample j: justice stop lines promoted green; fajr/oil-jewelry/objective named unlisted failing not promoted. Batch V3.3150-V3.3157: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
