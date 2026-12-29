@@ -2674,6 +2674,7 @@ export const CURATED = [
   'tests/v33127-hud-owner-name-wrap-test.ts',
   'tests/v33128-night-hemi-ground-warm-test.ts',
   'tests/v33129-tailoring-decision-test.ts',
+  'tests/v33130-sample-g-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
