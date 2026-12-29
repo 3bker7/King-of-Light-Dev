@@ -104,3 +104,9 @@
 - V3.3106 sample d: only difficulty unlisted parked; destination/determinism/dissimilarity/dynamic green. Batch V3.3102-V3.3109: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3108 weavingDecision ذكاء مواطنين مدمج. Batch V3.3102-V3.3109: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3110 farm remeasure after 150s cooldown moving 48.9 statue 18.0 overlap 4.5 frame 1.307 named 41/2; conversation cooldown 180s.
+- V3.3111 owner HUD citizen name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3112 owner night moon warm moonlit not cool grey-blue, noon unchanged. No owner closure without Ahmed phone.
+- V3.3113 potteryDecision ذكاء مواطنين مدمج.
+- V3.3114 sample e: economy tests unlisted parked frozen; embassy/entry/exploits green. Batch V3.3110-V3.3117: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.

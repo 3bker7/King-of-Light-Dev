@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3115', Number(GAME_VERSION.replace('V3.',''))>=3115, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33115-registry-3114-test.ts'"));
+const reg=readFileSync('docs/team-code-registry/TEAM-CODE-REGISTRY.md','utf8');
+ok('registry V3.311', reg.includes("- V3.3110 farm remeasure after 150s cooldown moving 48.9 sta"));
+ok('registry V3.311', reg.includes("- V3.3111 owner HUD citizen name wraps two lines not truncat"));
+ok('registry V3.311', reg.includes("- V3.3112 owner night moon warm moonlit not cool grey-blue, "));
+ok('registry V3.311', reg.includes("- V3.3113 potteryDecision \u0630\u0643\u0627\u0621 \u0645\u0648\u0627\u0637\u0646\u064a\u0646 \u0645\u062f\u0645\u062c."));
+ok('registry V3.311', reg.includes("- V3.3114 sample e: economy tests unlisted parked frozen; em"));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
