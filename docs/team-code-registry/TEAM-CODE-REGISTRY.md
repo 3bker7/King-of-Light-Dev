@@ -43,3 +43,5 @@
 - V3.3027 marketDecision ذكاء مواطنين مدمج.
 - V3.3028 province panel 78dvh cap.
 - V3.3029 sample u unit-calibration promoted; ux-element9 named failing (anchor/cattle/advisor lines), not promoted.
+- V3.3031 repairDecision ذكاء مواطنين مدمج.
+- V3.3032 palace landscape card 78dvh cap.
