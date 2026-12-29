@@ -61,3 +61,5 @@
 - V3.3051 leisureDecision ذكاء مواطنين مدمج.
 - V3.3052 absence dialog cap 78dvh.
 - V3.3053 sample x promoted search-offices/boot-stamp/search-panels pins healed; no literal x tests, v3880 named failing.
+- V3.3055 charityDecision ذكاء مواطنين مدمج.
+- V3.3056 palace default landscape cap 78dvh.
