@@ -2444,6 +2444,8 @@ export const CURATED = [
   'tests/v32951-curated-close-cloud-test.ts',
   'tests/v32952-schedule-clock-current-law-test.ts',
   'tests/v32953-farm-spacing-fixture-current-law-test.ts',
+  'tests/citizen-motion2-test.ts',
+  'tests/v32954-citizen-motion2-curated-test.ts',
 ];
 
 function allLegacy() {
