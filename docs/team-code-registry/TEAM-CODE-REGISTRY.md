@@ -39,3 +39,7 @@
 
 - V3.3023 commuteDecision مدمج.
 - عينة t مسماة: text-audit/time-speed-ladder/tools/treasury-alert فشل قديم باقٍ بعد مرساة 95، لم يُخفَ.
+- V3.3026 farm stuck reroute near destination (destDist dead zone 1.2 removed); farm remeasure moving 47.2 statue 19.0 named 41/2.
+- V3.3027 marketDecision ذكاء مواطنين مدمج.
+- V3.3028 province panel 78dvh cap.
+- V3.3029 sample u unit-calibration promoted; ux-element9 named failing (anchor/cattle/advisor lines), not promoted.
