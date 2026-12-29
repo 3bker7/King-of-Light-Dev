@@ -67,3 +67,32 @@ export function scoreActions(
   scored.sort((x, y) => y.score - x.score || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
   return scored;
 }
+
+export interface Decision {
+  citizenId: number;
+  tick: number;
+  actionId: string | null;
+  score: number;
+  reason: string;
+}
+
+/**
+ * The single decision entry: decide(citizenState, worldSnapshot).
+ * Returns idle (actionId null) when no offered action relieves a real
+ * need — never invents work, never buys without money, never repeats
+ * an impossible task past the limit. Deterministic and pure.
+ */
+export function decide(citizen: CitizenState, world: WorldSnapshot): Decision {
+  const ranked = scoreActions(citizen, world.actions);
+  const top = ranked[0];
+  if (!top || top.score <= 0) {
+    return {
+      citizenId: citizen.id, tick: world.tick, actionId: null, score: 0,
+      reason: 'no offered action relieves a current need',
+    };
+  }
+  return {
+    citizenId: citizen.id, tick: world.tick, actionId: top.id,
+    score: top.score, reason: `highest need relief: ${top.id}`,
+  };
+}
