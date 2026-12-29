@@ -2519,6 +2519,8 @@ export const CURATED = [
   'tests/v32986-investment-decision-test.ts',
   'tests/v32987-cultural-movement-test.ts',
   'tests/v32988-offline-promote-test.ts',
+  'tests/v32989-perf-promote-test.ts',
+  'tests/perf-deep-test.ts',
   'tests/people-version-test.ts',
   'tests/offline-determinism-test.ts',
   'tests/noor-brain-economy-advisor-test.ts',
