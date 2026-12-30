@@ -248,3 +248,9 @@
 - V3.3250 sample v: visibility/village-capacity curated green; v12-dev named unlisted not promoted. Batch V3.3246-V3.3253: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3252 gemDecision ذكاء مواطنين مدمج. Batch V3.3246-V3.3253: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3254 farm remeasure after 630s cooldown moving 48.6 statue 17.9 overlap 22.2 frame 1.416 named 41/2; conversation cooldown 660s.
+- V3.3255 owner HUD deceased name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3256 owner night hemi sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3257 marbleDecision ذكاء مواطنين مدمج.
+- V3.3258 sample w: wage-floor-field/world-placement curated green; wage-pressure/world/world2 named unlisted not promoted. Batch V3.3254-V3.3261: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
