@@ -1,6 +1,6 @@
 {
- "version": "V3.3324",
- "digest": "8274f6a5e8469c710c29746258134ad9a6ea08aa4645944d52b9a2d6540d3374",
+ "version": "V3.3325",
+ "digest": "696afb8f4a8333eb6246243a0dbab9945bbe0a5bbcce868ccfb6e3a4478952f9",
  "files": [
   {
    "path": "index.html",
@@ -1324,8 +1324,8 @@
   },
   {
    "path": "src/game/assetShares.ts",
-   "sha256": "45d329af5a0b0013a89482440ecd349b5a8be9a5cc935694255ffd5244321116",
-   "size": 34195,
+   "sha256": "438c458091512c557dba7af48e0b36d5b3465e7f51deb6a88b4208f349b4aeed",
+   "size": 34112,
    "class": "src"
   },
   {
@@ -1342,8 +1342,8 @@
   },
   {
    "path": "src/game/bank.ts",
-   "sha256": "0300892720e22a085ab52080236173283295d3258b19f74527bd94d363ed7983",
-   "size": 49897,
+   "sha256": "f1c082ae4f3ad88688ad8d3ae9d8ab8ed07314473e72bdbf3a4958ef431089c2",
+   "size": 49971,
    "class": "src"
   },
   {
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b10edf155e096995eef977d99bb5296e6cca425f6c694fe6d80e12cc256af76d",
+   "sha256": "6333a3faebc53b86ccdf23d21ffde3efd691ff30c1ed0ba4f09e63e6a9e664cd",
    "size": 15543,
    "class": "src"
   },

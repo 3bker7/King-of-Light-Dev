@@ -14,6 +14,7 @@ import { cubeHasResidenceRight } from './assetShares';
 import { findPalaceCube, getCubePurchasePrice } from './production';
 import { derivedBuildCost } from './pricing';
 import { STRINGS, nameOrFallbackAr } from './strings';
+import { landDisplayNameAr } from './landName';
 import { formatGoldAmountAr, treasuryExactGold } from './silver';
 import {
   installmentsObjectCountAr,
@@ -940,7 +941,7 @@ export function collateralIneligibleReasonAr(
 ): string | null {
   const cube = state.cubes[cubeId];
   if (!cube) return 'الأرض المختارة مش موجودة — شيلها واختار أرض ملكك تنفع للرهن';
-  const title = STRINGS.inspector.cubeTitle(cube.row, cube.col);
+  const title = landDisplayNameAr(cube); // owner 12:16: real land name, never land+number
   const palace = findPalaceCube(state.cubes);
   const palaceCubeId = palace ? palace.id : null;
   const campCubeId = state.camp?.cubeId ?? null;

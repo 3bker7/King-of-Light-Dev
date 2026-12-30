@@ -37,6 +37,7 @@ import { formatSilverAr, purseValueSilver } from './silver';
 import { MIN_WORK_SEEKING_AGE_YEARS, ageYears } from './citizens';
 import { cleanCitizenName } from './names';
 import { STRINGS } from './strings';
+import { landDisplayNameAr } from './landName';
 
 export const INHERITANCE_ADULT_AGE = 18;
 
@@ -815,9 +816,7 @@ export function acceptShareOffer(
       // place), never the raw cube id; a missing cube is declared
       // unknown, not invented.
       labelAr: `بيع نصيب ${offered.n}/${offered.d} من ${cube
-        ? `${(cube.themeId ?? cube.secondThemeId)
-            ? (STRINGS.themes[cube.themeId ?? cube.secondThemeId!]?.name ?? 'مبنى')
-            : 'أرض'} — ${STRINGS.inspector.cubeTitle(cube.row, cube.col)}`
+        ? landDisplayNameAr(cube) /* owner 12:16: real land name, never land+number */
         : 'أرض غير معروفة'}\nمقابل ${formatSilverAr(offer.priceSilver)} (عقد فوري)`,
     },
   };
