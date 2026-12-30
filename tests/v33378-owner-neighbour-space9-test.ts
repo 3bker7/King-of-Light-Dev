@@ -4,6 +4,6 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3378', Number(GAME_VERSION.replace('V3.',''))>=3378, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33378-owner-neighbour-space9-test.ts'"));
 const src=readFileSync('src/world3d/neighbourPeopleWalk.ts','utf8');
-ok('personal space 1.7u', src.includes('if (d >= 1.7) continue;'));
-ok('push bounded smooth no pop', src.includes('Math.min(0.02, (1.7 - d) / 2)'));
+ok('personal space 1.8u', src.includes('if (d >= 1.8) continue;')); // healed V3.3384
+ok('push bounded smooth no pop', src.includes('Math.min(0.018, (1.8 - d) / 2)'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
