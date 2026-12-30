@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3268', Number(GAME_VERSION.replace('V3.',''))>=3268, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33268-sample-x-test.ts'"));
+import { readdirSync } from 'node:fs';
+const runner=readFileSync('scripts/run-tests.mjs','utf8');
+const literal=readdirSync('tests').filter((n)=>n.startsWith('x')&&n.endsWith('-test.ts'));
+ok('no literal x tests named', literal.length===0, literal.join(','));
+ok('xp points curated green', runner.includes("'tests/v31855-xp-points-count-test.ts'"));
+ok('xp one level curated green', runner.includes("'tests/v3935-xp-one-level-claim-local-declared-test.ts'"));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
