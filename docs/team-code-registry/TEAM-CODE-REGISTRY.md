@@ -224,3 +224,9 @@
 - V3.3226 sample s: schedules curated green; signal-tower, smart-shopping, sticky-panel-headers, storage-distribution named unlisted not promoted. Batch V3.3222-V3.3229: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3228 charcoalDecision ذكاء مواطنين مدمج. Batch V3.3222-V3.3229: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3230 farm remeasure after 540s cooldown moving 50.0 statue 16.3 overlap 8.1 frame 1.226 named 41/2; conversation cooldown 570s.
+- V3.3231 owner HUD visa history name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3232 owner night sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3233 ironDecision ذكاء مواطنين مدمج.
+- V3.3234 sample t: time-speed curated green; time-speed-ladder-rungs named unlisted not promoted. Batch V3.3230-V3.3237: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
