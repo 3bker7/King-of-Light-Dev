@@ -329,7 +329,7 @@ export function stepNeighbourWalkers(
 }
 
 /** Owner 12:16: other players' citizens must not collide or
- *  stack — pairwise personal space 0.7u, deterministic push
+ *  stack — pairwise personal space 0.85u, deterministic push
  *  apart, never a teleport (bounded per substep). */
 export function separateNeighbourWalkers(walkers: NeighbourWalker[]): void {
   for (let i = 0; i < walkers.length; i++) {
@@ -337,9 +337,9 @@ export function separateNeighbourWalkers(walkers: NeighbourWalker[]): void {
       const a = walkers[i], b = walkers[j];
       let dx = b.x - a.x, dz = b.z - a.z;
       let d = Math.hypot(dx, dz);
-      if (d >= 0.7) continue;
+      if (d >= 0.85) continue;
       if (d < 1e-6) { dx = (j - i) * 0.01; dz = 0.01; d = Math.hypot(dx, dz); }
-      const push = Math.min(0.05, (0.7 - d) / 2);
+      const push = Math.min(0.04, (0.85 - d) / 2); // owner 12:16: wider space, smoother bounded push, no pop/disappear
       const ux = dx / d, uz = dz / d;
       a.x -= ux * push; a.z -= uz * push;
       b.x += ux * push; b.z += uz * push;
