@@ -1,4 +1,5 @@
 import { tutorialStepById } from './tutorial';
+import { landDisplayNameAr } from './landName'; // owner 12:16: land named by use/owner, never land+number
 import { citizensHiredCountAr, familiesHousedCountAr, landsObjectCountAr, monthsCountAr, otherLandsObjectCountAr, pointsCountAr, pointsObjectCountAr, travelersCountAr, unitsCountAr, unitsObjectCountAr, workersPaidCountAr } from './countNounAr';
 import {
   createEmptyTradeVolumes,
@@ -4798,8 +4799,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           // V3.397: success names plot and exact cost, never merges.
           createToast((verdict.joinsBridgeIds?.length ?? 0) > 0
-            ? `اتبنى ${def.nameAr} (${cube.row + 1}،${cube.col + 1}) بـ${def.cost} ذهب، هيكل واحد — هتعبر الناس`
-            : `اتبنى ${def.nameAr} بأرض (${cube.row + 1}،${cube.col + 1}) بـ${def.cost} ذهب — الناس هتعبر عليه`, 'success', undefined, 'action-success'),
+            ? `اتبنى ${def.nameAr} في ${landDisplayNameAr(cube)} بـ${def.cost} ذهب، هيكل واحد — هتعبر الناس`
+            : `اتبنى ${def.nameAr} في ${landDisplayNameAr(cube)} بـ${def.cost} ذهب — الناس هتعبر عليه`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('build'),
       };
@@ -4828,7 +4829,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         toasts: appendToasts(state.toasts, [
           createToast(split
             ? 'اتهدت قطعة الكوبري دي — الكوبري انفصل لجزئين،\nوكل جزء واقف لوحده'
-            : `اتهد الكوبري في أرض (صف ${cube.row + 1}، عمود ${cube.col + 1}) — مفيش خصم`,
+            : `اتهد الكوبري في ${landDisplayNameAr(cube)} — مفيش خصم`,
           'success', undefined, 'action-success')]),
         pendingAudioCue: makeCue('build') };
     }
@@ -4887,7 +4888,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.row + 1}،${cube.col + 1})`,
+              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (${landDisplayNameAr(cube)})`,
               'warning',
               undefined,
               'placement-refusal'
@@ -5040,7 +5041,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         // silence about the second build.
         toasts: appendToasts(withoutPlacementRefusals(baseState.toasts), [
           createToast(
-            `اتبنّى ${STRINGS.themes[action.themeId].name} في أرض (${cube.row + 1}،${cube.col + 1}) — اتخصم ${buildCost} ذهب`,
+            `اتبنّى ${STRINGS.themes[action.themeId].name} في ${landDisplayNameAr({ ...cube, themeId: action.themeId })} — اتخصم ${buildCost} ذهب`,
             'success', undefined, 'action-success'
           ),
           ...(fundingNote ? [createToast(fundingNote, 'info' as const)] : []),
@@ -5135,7 +5136,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           ...state,
           toasts: appendToasts(state.toasts, [
             createToast(
-              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (أرض ${cube.row + 1}،${cube.col + 1})`,
+              `${check.messageAr ?? STRINGS.toasts.occupiedPlacement} (${landDisplayNameAr(cube)})`,
               'warning',
               undefined,
               'placement-refusal'
@@ -5328,7 +5329,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
           `${STRINGS.toasts.landAndBuildPurchased(
             STRINGS.themes[action.themeId].name,
             landPrice + buildCost
-          )} في أرض (${cube.row + 1}،${cube.col + 1})` +
+          )} في ${landDisplayNameAr(cube)}` +
             // Funding source rides the success toast itself: as a
             // separate info toast the cap evicted it behind the
             // objective toasts, hiding who paid (silent source).
@@ -5605,8 +5606,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
             remainingName
               // V3.862: joined names reached 13 words with real
               // three-word themes — each fact its own short line.
-              ? `اتهد ${demolishedName}\nفي أرض (${cube.row + 1}،${cube.col + 1})\nوبقي ${remainingName}\nمفيش خصم`
-              : `اتهد ${demolishedName} في أرض (${cube.row + 1}،${cube.col + 1}) — مفيش خصم`,
+              ? `اتهد ${demolishedName}\nفي ${landDisplayNameAr(cube)}\nوبقي ${remainingName}\nمفيش خصم`
+              : `اتهد ${demolishedName} في ${landDisplayNameAr(cube)} — مفيش خصم`,
             'success', undefined, 'action-success'
           ),
         ]),
@@ -5679,7 +5680,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         ...applied.state,
         cubes: nextCubes,
         toasts: appendToasts(state.toasts, [
-          createToast(`اتشرت أرض (${cube.row + 1}،${cube.col + 1}) بـ${price} ذهب — حدود المملكة وسعت`, 'success', undefined, 'action-success'),
+          createToast(`اتشرت ${landDisplayNameAr({ ...cube, owner: 'player' as const })} بـ${price} ذهب — حدود المملكة وسعت`, 'success', undefined, 'action-success'),
           ...(fundingNote ? [createToast(fundingNote, 'info' as const)] : []),
         ]),
         pendingAudioCue: makeCue('build'),
@@ -6480,7 +6481,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
         const cube = state.cubes.find((c) => c.id === offer.cubeId);
         return [
           `نصيب ${offer.num}/${offer.den}`,
-          ...(cube ? [`في أرض (${cube.row + 1}،${cube.col + 1})`] : []),
+          ...(cube ? [`في ${landDisplayNameAr(cube)}`] : []),
           `بـ${formatSilverAr(offer.priceSilver)}`,
         ].join('\n');
       };

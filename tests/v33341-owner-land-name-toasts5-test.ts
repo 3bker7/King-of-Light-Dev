@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3341', Number(GAME_VERSION.replace('V3.',''))>=3341, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33341-owner-land-name-toasts5-test.ts'"));
+const gs=readFileSync('src/game/gameState.ts','utf8');
+ok('gameState imports real land name', gs.includes("import { landDisplayNameAr } from './landName';"));
+ok('bridge toast real land name', gs.includes('في ${landDisplayNameAr(cube)} بـ${def.cost} ذهب'));
+ok('build toast real land name', gs.includes('landDisplayNameAr({ ...cube, themeId: action.themeId })'));
+ok('buy toast real land name', gs.includes('اتشرت ${landDisplayNameAr({ ...cube, owner:'));
+ok('no land row col toast', !gs.includes('أرض (${cube.row + 1}') && !gs.includes('أرض (صف ${cube.row + 1}'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
