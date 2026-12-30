@@ -3121,7 +3121,7 @@ export class PeopleAgentsManager {
     const crowdedEscape = nearest < 1.0 && a.conversationPartnerId === null;
     a.millTimer -= dt;
     if (a.millTimer > 0 && !crowdedEscape) return false;
-    a.millTimer = crowdedEscape ? 0.3 : 3.1 + visualRandom() * 2.4; // owner 16:48 lag deeper6: calmer mill retry, less search churn
+    a.millTimer = crowdedEscape ? 0.3 : 3.4 + visualRandom() * 2.6; // owner 16:48 lag deeper7: calmer mill retry, less search churn
     if (a.state === 'WORKING' && a.workSpot) a.millAnchor = this.workSpotPoint(a, a.workSpotIdx);
     else if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
     const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
