@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3266', Number(GAME_VERSION.replace('V3.',''))>=3266, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33266-hud-night-departure-ground-test.ts'"));
+const hud=readFileSync('src/components/PalaceOfficesOverlay.tsx','utf8');
+const sky=readFileSync('src/world3d/skyCycle.ts','utf8');
+ok('departure name wraps two lines', hud.includes('line-clamp-2 break-words">\n                                {rec.name}'));
+ok('night hemi ground warm lifted readable', sky.includes('const NIGHT_HEMI_GROUND_HEX = 0xcaa66f;'));
+ok('noon fog unchanged', sky.includes('const NOON_FOG_HEX = 0xe8d9b0;'));
+ok('night fog warm kept', sky.includes('const NIGHT_FOG_HEX = 0x655c4c;'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

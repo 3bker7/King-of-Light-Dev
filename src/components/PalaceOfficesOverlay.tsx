@@ -1847,7 +1847,7 @@ export function PalaceOfficesOverlay({
                             className="p-2.5 rounded-lg bg-[#F5EFE2] border border-[#DBD0BC] space-y-1 text-xs"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <div className="font-extrabold text-[#2B2118] truncate">
+                              <div className="font-extrabold text-[#2B2118] line-clamp-2 break-words">
                                 {rec.name}{' '}
                                 <span className="font-bold text-[#6F5C43] tabular-nums-latin">
                                   ({yearsCountAr(rec.ageAtDeparture)})

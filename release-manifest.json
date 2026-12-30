@@ -1,6 +1,6 @@
 {
- "version": "V3.3265",
- "digest": "019e039051df9897b4988a62f9d7d0f1c78c70ec56c67a2fa10c597d89a56242",
+ "version": "V3.3266",
+ "digest": "d8cca78bd3ab48f088a91de558de9cd640c0577bde64f265e6bf538fd074fc92",
  "files": [
   {
    "path": "index.html",
@@ -1096,8 +1096,8 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "3d6b4a1bcda9768aaa44b2c8643f508a1ba8f1f8b06919a62f7deee1c3238689",
-   "size": 89090,
+   "sha256": "19d975a76c0aeb8e3e03260cc94e13481c3fb64890151099f34a811ce5ea7bb5",
+   "size": 89106,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "534a3445278ffeb383e0b9deef81ddef8024edd433868c94de6e4157f1074982",
+   "sha256": "661c0b2423097749deab4e657cbf543e36027d2059f962f9b1211bad19ed192f",
    "size": 15543,
    "class": "src"
   },
@@ -2764,7 +2764,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "ea401df30b300a874b616030376bd672d3081c897a469afe4574a038b623146f",
+   "sha256": "d75eb96b8bdc19eadbab68711033564ed522e007fc379516b7e5e3e27b626552",
    "size": 12854,
    "class": "src"
   },
