@@ -1,6 +1,6 @@
 {
- "version": "V3.3384",
- "digest": "2e550c8f7f2233f9d9ec79d7cb2555650b35c4611721a2d3b519b14cf7594714",
+ "version": "V3.3385",
+ "digest": "93f7c21168a407afe35d129ae89e4ec6cd53aa456492635970ae92966e03e0c5",
  "files": [
   {
    "path": "index.html",
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a14a142c6ff47fe5374f0febec9fc15b0c2f1535c7b883e7198623209e2dc1f4",
+   "sha256": "c39dd61562f9c23f1e4ff7dbb8edff511c80f38080b2c0f58027f8c48db615ed",
    "size": 15543,
    "class": "src"
   },
@@ -2836,7 +2836,7 @@
   },
   {
    "path": "src/world3d/wilderness.ts",
-   "sha256": "ab68489158768b18f714f35c125650b7ec44796d32434c0c3a891b0737690876",
+   "sha256": "d164046eafc67fb2f94ce53b803dd80765163a8c9dd6461c514119d6d63607be",
    "size": 20844,
    "class": "src"
   },
