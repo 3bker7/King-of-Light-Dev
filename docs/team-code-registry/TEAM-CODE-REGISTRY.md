@@ -200,3 +200,9 @@
 - V3.3202 sample p: personal-goals/path-memory curated green; payroll/pricing named unlisted not promoted. Batch V3.3198-V3.3205: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3204 sugarDecision ذكاء مواطنين مدمج. Batch V3.3198-V3.3205: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3206 farm remeasure after 450s cooldown moving 48.7 statue 18.6 overlap 7.6 frame 1.214 named 41/2; conversation cooldown 480s.
+- V3.3207 owner HUD ad theme name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3208 owner night fog warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3209 cottonDecision ذكاء مواطنين مدمج.
+- V3.3210 sample q: no literal q tests; collision/dynamic quality curated green. Batch V3.3206-V3.3213: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
