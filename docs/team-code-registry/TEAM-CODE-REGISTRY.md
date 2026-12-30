@@ -285,3 +285,6 @@
 - V3.3287 owner HUD modal link wraps two lines; night hemi ground warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3288 opalDecision citizen AI integrated.
 - V3.3289 sample a2: action-animation named unlisted failing not promoted; advisor-food-days curated named failing (2 checks) not healed here. Batch V3.3286-V3.3293: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) - no owner closure without Ahmed phone proof.
+
+- V3.3291 quartzDecision citizen AI integrated.
+- V3.3292 owner HUD world map id wraps two lines; night fog warm lifted readable, noon unchanged. No owner closure without Ahmed phone. Batch V3.3286-V3.3293: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) - no owner closure without Ahmed phone proof.
