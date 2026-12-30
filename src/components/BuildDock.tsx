@@ -521,7 +521,7 @@ export function BuildDock({
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
               className="w-11 h-11 shrink-0 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>
           </div>
-          <div ref={searchResultsRef} className="mt-2 max-h-[50dvh] overflow-y-auto space-y-1">
+          <div ref={searchResultsRef} className="mt-2 max-h-[38dvh] overflow-y-auto space-y-1">
             {searchQuery.trim() && searchResults.length === 0 && (
               <div role="status" aria-live="polite" className="px-2 py-3 text-center text-xs font-bold text-[#6F5C43]">مفيش نتيجة لكده — جرّب كلمة تانية</div>
             )}
