@@ -2859,6 +2859,7 @@ export const CURATED = [
   'tests/v33310-farm-conversation-cooldown840-test.ts',
   'tests/v33311-sapphire-decision-test.ts',
   'tests/v33312-owner-price-tag-clearer-test.ts',
+  'tests/v33313-registry-owner1216-deeper-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
