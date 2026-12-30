@@ -2861,6 +2861,7 @@ export const CURATED = [
   'tests/v33312-owner-price-tag-clearer-test.ts',
   'tests/v33313-registry-owner1216-deeper-test.ts',
   'tests/v33315-registry-team-contributions-test.ts',
+  'tests/v33316-owner-menu-header-deeper2-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
