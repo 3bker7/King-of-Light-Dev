@@ -4,7 +4,7 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3354', Number(GAME_VERSION.replace('V3.',''))>=3354, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33354-owner-bottom-homes-small6-test.ts'"));
 const dock=readFileSync('src/components/BuildDock.tsx','utf8');
-ok('bottom rail 39px phone', dock.includes('h-[39px] w-full bg-[#0E3A34]'));
-ok('build sheet sits on 39px rail', dock.includes('bottom-[39px] z-30 px-2 pb-1.5'));
-ok('no 42px bottom rail', !dock.includes('h-[42px] w-full'));
+ok('bottom rail 36px phone', dock.includes('h-[36px] w-full bg-[#0E3A34]')); // healed to V3.3362 smaller rail law
+ok('build sheet sits on 36px rail', dock.includes('bottom-[36px] z-30 px-2 pb-1.5'));
+ok('no 39px bottom rail', !dock.includes('h-[39px] w-full'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
