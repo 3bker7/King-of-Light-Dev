@@ -161,7 +161,7 @@ export function millAnchorCap(
 export function millTargetBreaksLoop(
   prev: { x: number; z: number } | null, cx: number, cz: number,
 ): boolean {
-  return !prev || Math.hypot(cx - prev.x, cz - prev.z) >= 1.0;
+  return !prev || Math.hypot(cx - prev.x, cz - prev.z) >= 1.4; // owner 16:48 deeper: wider anti-loop radius
 }
 export function millAcceptClearance(crowdedEscape: boolean, nearest: number): number {
   // V3.3050 farm remeasure after mill step: moving 52.4%,
@@ -7109,8 +7109,7 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             statusMarkerKind: '',
             millTarget: null,
             prevMillTarget: null,
-            prevMillTarget: null,
-      millAnchor: null,
+            millAnchor: null,
             millTimer: 2 + deterministicUnit(id * 41 + 7) * 6,
             stuckTimer: 0,
             stuckAnchorX: 0,
