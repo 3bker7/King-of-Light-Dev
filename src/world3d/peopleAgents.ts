@@ -3131,8 +3131,8 @@ export class PeopleAgentsManager {
     const millAction = a.state === 'WORKING'
       ? actionForRole(a.role, a.workSpot?.themeId) : undefined;
     for (const r of millRadii(a.state, crowdedEscape, millAction, a.workSpot?.themeId)) {
-      for (let k = 0; k < 10; k++) {
-        const ang = baseAng + (k * Math.PI) / 5;
+      for (let k = 0; k < 6; k++) { // owner 16:48 lag: fewer mill candidates, same lawful checks
+        const ang = baseAng + (k * Math.PI) / 3;
         const cx = a.x + Math.cos(ang) * r;
         const cz = a.z + Math.sin(ang) * r;
         // Stay at his place: milling is local, never a drift away
