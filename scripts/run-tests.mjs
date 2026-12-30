@@ -2866,6 +2866,7 @@ export const CURATED = [
   'tests/v33318-owner-map-calm-deeper2-test.ts',
   'tests/v33319-owner-neighbour-space2-test.ts',
   'tests/v33320-farm-conversation-cooldown870-test.ts',
+  'tests/v33321-ruby-decision-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
