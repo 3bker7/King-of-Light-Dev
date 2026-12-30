@@ -5,5 +5,5 @@ ok('version at least V3.3404', Number(GAME_VERSION.replace('V3.',''))>=3404, GAM
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33404-owner-mill-anti-loop-deeper3-test.ts'"));
 import { millTargetBreaksLoop } from '../src/world3d/peopleAgents';
 ok('near previous point rejected 1.9u', !millTargetBreaksLoop({x:0,z:0}, 1.9, 0));
-ok('fresh point accepted 2.1u', millTargetBreaksLoop({x:0,z:0}, 3.3, 0));
+ok('fresh point accepted 2.1u', millTargetBreaksLoop({x:0,z:0}, 3.6, 0));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
