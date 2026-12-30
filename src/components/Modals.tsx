@@ -860,7 +860,7 @@ export function SettingsModal({
                 </div>
                 {accountUser.displayName && accountUser.email && (
                   <div
-                    className="text-xs font-bold text-[#6F5C43] truncate"
+                    className="text-xs font-bold text-[#6F5C43] line-clamp-2 break-all"
                     dir="ltr"
                   >
                     {accountUser.email}

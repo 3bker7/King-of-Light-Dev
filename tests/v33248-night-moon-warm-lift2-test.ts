@@ -4,7 +4,7 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3248', Number(GAME_VERSION.replace('V3.',''))>=3248, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33248-night-moon-warm-lift2-test.ts'"));
 const src=readFileSync('src/world3d/skyCycle.ts','utf8');
-ok('night moon warm lifted readable', src.includes('const NIGHT_MOON_HEX = 0xefe4ca;'));
+ok('night moon warm lifted readable', src.includes('const NIGHT_MOON_HEX = 0xf2e8d0;'));
 ok('noon fog unchanged', src.includes('const NOON_FOG_HEX = 0xe8d9b0;'));
 ok('night fog warm kept', src.includes('const NIGHT_FOG_HEX = 0x6a6150;'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3284', Number(GAME_VERSION.replace('V3.',''))>=3284, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33284-hud-night-modal-moon-test.ts'"));
+const hud=readFileSync('src/components/Modals.tsx','utf8');
+const sky=readFileSync('src/world3d/skyCycle.ts','utf8');
+ok('modal account email wraps two lines', hud.includes('line-clamp-2 break-all'));
+ok('night moon warm lifted readable', sky.includes('const NIGHT_MOON_HEX = 0xf2e8d0;'));
+ok('noon fog unchanged', sky.includes('const NOON_FOG_HEX = 0xe8d9b0;'));
+ok('night sky warm kept', sky.includes('const NIGHT_SKY_HEX = 0x544e42;'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

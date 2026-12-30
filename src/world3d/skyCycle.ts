@@ -72,7 +72,7 @@ const GOLDEN_SKY_HEX = 0xd88c5c;
 // saturated-blue night palette turned desert sand deep blue. Night
 // stays dark and cool-leaning but near-neutral, with warm sand bounce
 // from the ground hemisphere, so land reads as dark warm sand.
-const NIGHT_MOON_HEX = 0xefe4ca; // V3.3248 owner night/map: warm moonlight lifted readable over desert, never cool grey-blue wash, noon unchanged
+const NIGHT_MOON_HEX = 0xf2e8d0; // V3.3284 owner night/map: warm moonlight lifted readable over desert, never cool grey-blue wash, noon unchanged
 const NIGHT_HEMI_SKY_HEX = 0xc0beb0; // V3.3279 owner night/map: hemi sky warm lifted readable over desert, never grey-black crush, noon unchanged
 const NIGHT_HEMI_GROUND_HEX = 0xcaa66f; // V3.3266 owner night/map: warm sand bounce lifted readable, owned land never black silhouette, noon unchanged
 const NIGHT_FOG_HEX = 0x6a6150; // V3.3276 owner night/map: warm desert fog lifted readable, never grey-black wash over kingdoms, noon unchanged
