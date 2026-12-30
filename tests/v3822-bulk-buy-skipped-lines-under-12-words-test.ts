@@ -34,6 +34,6 @@ check('every line under 12 words', lines.every((l) => words(l) < 12), lines.join
 check('no joined refusal line', lines.every((l) => !l.includes('؛')), lines.join('|'));
 check('nothing bought', next.cubes.filter((c) => c.owner === 'player').length === owned.length);
 
-check('version V3.822', GAME_VERSION === 'V3.822', GAME_VERSION);
+check('version at least V3.822', Number(GAME_VERSION.replace('V3.','')) >= 822, GAME_VERSION); // healed stale pin V3.3365
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -5875,8 +5875,8 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       if (skipped.length > 0) {
         const named = skipped.slice(0, 3).map((sk) => {
           const c = state.cubes[sk.cubeId];
-          const where = c ? `(${c.row + 1} ، ${c.col + 1})` : `رقم ${sk.cubeId}`;
-          return `أرض ${where} — ${sk.reasonAr}`;
+          const where = c ? landDisplayNameAr(c) : 'أرض غير محددة'; // owner 12:16 deeper8: land named by use/owner, never land+number
+          return `${where} — ${sk.reasonAr}`;
         });
         const rest = skipped.length - named.length;
         // V3.822: header, each named land, and the rest count each

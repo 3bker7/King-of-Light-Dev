@@ -1,0 +1,11 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3365', Number(GAME_VERSION.replace('V3.',''))>=3365, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33365-owner-land-name-skipped8-test.ts'"));
+const gs=readFileSync('src/game/gameState.ts','utf8');
+ok('skipped land named by use or owner', gs.includes('const where = c ? landDisplayNameAr(c) :'));
+ok('unknown skipped land honest', gs.includes("'أرض غير محددة'"));
+ok('no row col skipped land', !gs.includes('`(${c.row + 1} ، ${c.col + 1})`'));
+ok('no cube id skipped land', !gs.includes('`رقم ${sk.cubeId}`'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
