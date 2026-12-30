@@ -1,6 +1,6 @@
 {
- "version": "V3.3291",
- "digest": "5ac00dbf689f778c86a69e00589e26e4f4d4c305c5f068baebea97980c964b26",
+ "version": "V3.3292",
+ "digest": "3c7d6cf50af710dc6f3733bcf3e09f714cbf695ff3c9878ac36f13f925c09f61",
  "files": [
   {
    "path": "index.html",
@@ -1180,8 +1180,8 @@
   },
   {
    "path": "src/components/WorldMapOverlay.tsx",
-   "sha256": "e0c08097d67d18f4e2d09be0768aecb96ee986aa2441f2cf9cc49a010654f13f",
-   "size": 30525,
+   "sha256": "48400787e65f380f3d3c008539ccc121d0a8f22b870fb0490749e060a2f3f990",
+   "size": 30539,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "fcaee70b2d004397b2e392240a6d42024dec5617b870b59b0c0ecdc56553fbe6",
+   "sha256": "9a9a6ca62cd1a5f5d1bb233f2dfba985bf9a63f4753d407a99fb53b4829aaa10",
    "size": 15543,
    "class": "src"
   },
@@ -2764,7 +2764,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "8c8312cb28290e2a9c45eeac28232c62321d8920518e103170bb675cb2a694dc",
+   "sha256": "8484de28f61595f2794ceedcfa0a268c1680f97aecd7f7279547e6792b3ad8da",
    "size": 12854,
    "class": "src"
   },

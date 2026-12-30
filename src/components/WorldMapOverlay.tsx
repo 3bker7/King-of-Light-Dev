@@ -506,7 +506,7 @@ export function WorldMapOverlay({
         {myPlayerId && (
           <div className="flex items-center gap-2 px-4 py-2 bg-[#14524A] text-white text-xs font-extrabold shrink-0">
             <span className="shrink-0">رقمك:</span>
-            <span className="truncate tabular-nums-latin" dir="ltr">{myPlayerId}</span>
+            <span className="line-clamp-2 break-all tabular-nums-latin" dir="ltr">{myPlayerId}</span>
             <button type="button" onClick={() => void copyMyId()} className="ms-auto shrink-0 min-h-11 px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ'}</button>
           </div>
         )}
