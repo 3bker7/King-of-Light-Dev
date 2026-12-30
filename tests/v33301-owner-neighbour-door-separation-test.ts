@@ -1,0 +1,16 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3301', Number(GAME_VERSION.replace('V3.',''))>=3301, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33301-owner-neighbour-door-separation-test.ts'"));
+import { createNeighbourWalkers, stepNeighbourWalkers } from '../src/world3d/neighbourPeopleWalk';
+const doors=[{x:0,z:0},{x:30,z:0},{x:0,z:30},{x:30,z:30}];
+const ws=createNeighbourWalkers('uid1',42,8,doors as any);
+for(let i=0;i<600;i++) stepNeighbourWalkers(ws as any,0.25,doors as any);
+let minD=1e9; for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)minD=Math.min(minD,Math.hypot(ws[i].x-ws[j].x,ws[i].z-ws[j].z));
+ok('neighbours keep personal space', minD>=0.55, String(minD));
+const src=readFileSync('src/world3d/neighbourPeopleWalk.ts','utf8');
+ok('target exact doorstep no jitter', src.includes('owner 12:16: exact doorstep'));
+ok('no random target offset', !src.includes('(nextRand(w) - 0.5) * 7'));
+ok('separation pass present', src.includes('separateNeighbourWalkers'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

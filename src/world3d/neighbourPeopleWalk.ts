@@ -115,15 +115,10 @@ function pickTarget(
     best = cand;
     if (Math.hypot(cand.x - w.x, cand.z - w.z) > 6) break;
   }
+  // owner 12:16: exact doorstep target — jitter landed people
+  // inside buildings, entering not through the door.
   w.toX = best.x;
   w.toZ = best.z;
-  for (let tries = 0; tries < 8; tries++) {
-    const tx = best.x + (nextRand(w) - 0.5) * 7;
-    const tz = best.z + (nextRand(w) - 0.5) * 7;
-    if (!planner?.dryPoint || planner.dryPoint(tx, tz)) {
-      w.toX = tx; w.toZ = tz; break;
-    }
-  }
   // V3.53 (owner: people walked ON the sea): route lawfully —
   // around the water, or over his bridge deck. No lawful route
   // (sealed sea, no bridge) = stay at this bank, never swim.
@@ -153,13 +148,7 @@ function makeWalker(
   const from = doorsteps[Math.floor(nextRand(w) * doorsteps.length)];
   w.x = from.x;
   w.z = from.z;
-  for (let tries = 0; tries < 8; tries++) {
-    const sx = from.x + (nextRand(w) - 0.5) * 7;
-    const sz = from.z + (nextRand(w) - 0.5) * 7;
-    if (!planner?.dryPoint || planner.dryPoint(sx, sz)) {
-      w.x = sx; w.z = sz; break;
-    }
-  }
+  // owner 12:16: spawn at the exact doorstep, never jittered inside a building; separation spreads bodies.
   w.speed = AUTHORED_WALK_SPEED * (0.95 + nextRand(w) * 0.1); // V3.2749: 1.615..1.785 u/s, owner pace
   w.phase = nextRand(w) * Math.PI * 2;
   pickTarget(w, doorsteps, planner);
@@ -334,8 +323,28 @@ export function stepNeighbourWalkers(
       w.heading = Math.atan2(dx, dz);
       path += step;
     }
+    separateNeighbourWalkers(walkers);
   }
   return path;
+}
+
+/** Owner 12:16: other players' citizens must not collide or
+ *  stack — pairwise personal space 0.7u, deterministic push
+ *  apart, never a teleport (bounded per substep). */
+export function separateNeighbourWalkers(walkers: NeighbourWalker[]): void {
+  for (let i = 0; i < walkers.length; i++) {
+    for (let j = i + 1; j < walkers.length; j++) {
+      const a = walkers[i], b = walkers[j];
+      let dx = b.x - a.x, dz = b.z - a.z;
+      let d = Math.hypot(dx, dz);
+      if (d >= 0.7) continue;
+      if (d < 1e-6) { dx = (j - i) * 0.01; dz = 0.01; d = Math.hypot(dx, dz); }
+      const push = Math.min(0.05, (0.7 - d) / 2);
+      const ux = dx / d, uz = dz / d;
+      a.x -= ux * push; a.z -= uz * push;
+      b.x += ux * push; b.z += uz * push;
+    }
+  }
 }
 
 /**
