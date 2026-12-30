@@ -2996,6 +2996,7 @@ export const CURATED = [
   'tests/v33448-selenite-decision-test.ts',
   'tests/v33449-owner-neighbour-space18-test.ts',
   'tests/v33450-owner-map-calm-deeper15-test.ts',
+  'tests/v33451-registry-owner1648-deeper8-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
