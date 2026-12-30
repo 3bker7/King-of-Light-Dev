@@ -222,3 +222,5 @@
 - V3.3224 owner night hemi ground warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3225 timberDecision ذكاء مواطنين مدمج.
 - V3.3226 sample s: schedules curated green; signal-tower, smart-shopping, sticky-panel-headers, storage-distribution named unlisted not promoted. Batch V3.3222-V3.3229: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3228 charcoalDecision ذكاء مواطنين مدمج. Batch V3.3222-V3.3229: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
