@@ -1,6 +1,6 @@
 {
- "version": "V3.3206",
- "digest": "1781228fda77fe3ef7250d9b9f37679415d222e0318ced5ebcab09438705f4cd",
+ "version": "V3.3207",
+ "digest": "d049c30836cdceaa229c714c62de65b2125d5b1304d24f2a5dff98f15d229136",
  "files": [
   {
    "path": "index.html",
@@ -1096,8 +1096,8 @@
   },
   {
    "path": "src/components/PalaceOfficesOverlay.tsx",
-   "sha256": "cedd9543178d16a60a92abfb48ef3191ed1538e63e4e532edcb12e6688260609",
-   "size": 88978,
+   "sha256": "21ac57eabb240e1960548400f77b97133eb70c8e7f54f9d8193d980b664bf4af",
+   "size": 88994,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "b8dd25af39c92daca372471efd4d54f03e3a40cdf5c95b401e457a5c883398cc",
+   "sha256": "b11c1afec517ff66e0411fb26443796844516a1b6e659acdc5ddf65963fdfb10",
    "size": 15543,
    "class": "src"
   },
