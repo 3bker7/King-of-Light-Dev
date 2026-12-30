@@ -4,6 +4,6 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3418', Number(GAME_VERSION.replace('V3.',''))>=3418, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33418-owner-menu-smaller-deeper12-test.ts'"));
 const dock=readFileSync('src/components/BuildDock.tsx','utf8');
-ok('build sheet capped 9dvh', dock.includes('max-h-[9dvh] bg-[#FBF3DF]'));
-ok('search capped 9dvh', dock.includes('max-h-[9dvh] overflow-y-auto space-y-1'));
+ok('build sheet capped 9dvh', dock.includes('max-h-[8dvh] bg-[#FBF3DF]'));
+ok('search capped 9dvh', dock.includes('max-h-[8dvh] overflow-y-auto space-y-1'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
