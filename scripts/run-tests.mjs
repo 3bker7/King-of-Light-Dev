@@ -2848,6 +2848,7 @@ export const CURATED = [
   'tests/v33299-owner-land-real-name-test.ts',
   'tests/v33300-owner-map-identity-calm-test.ts',
   'tests/v33301-owner-neighbour-door-separation-test.ts',
+  'tests/v33302-farm-conversation-cooldown810-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
