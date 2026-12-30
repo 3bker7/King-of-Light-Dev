@@ -1,6 +1,6 @@
 {
- "version": "V3.3294",
- "digest": "d8e0ba55dce9bfd1b348c030959e9dd024aa38d42400e5d36a22db0f13b88f12",
+ "version": "V3.3295",
+ "digest": "0ae39e8f8f1624d4a85d2bc317fb5d287a7b10810dc6e8ab007ba3c0468e34b3",
  "files": [
   {
    "path": "index.html",
@@ -1078,8 +1078,8 @@
   },
   {
    "path": "src/components/MaterialRequirementsCard.tsx",
-   "sha256": "0a6aa4121e60c53a941f493f0df455eae7e62a70aa362207add4ce5f598414cc",
-   "size": 17629,
+   "sha256": "404208081d32d90de2ee11f2a442a93fac2e3525583f0057122f0e18c96ab66c",
+   "size": 18328,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "a21c9fe33c28c59ea55430fb91a292dad281dff85e411e60689806074393ce5d",
+   "sha256": "2ad463e9ed7939b1e94446651019d025d60b397688bf95dbaa1d8da1df3eb3b6",
    "size": 15543,
    "class": "src"
   },

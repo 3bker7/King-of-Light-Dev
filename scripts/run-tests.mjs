@@ -2840,6 +2840,7 @@ export const CURATED = [
   'tests/v33292-hud-night-mapid-fog-test.ts',
   'tests/v33293-registry-3292-test.ts',
   'tests/v33294-owner-price-tag-gold-test.ts',
+  'tests/v33295-owner-nested-question-details-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',

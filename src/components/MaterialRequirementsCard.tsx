@@ -75,17 +75,31 @@ export function MaterialRequirementsCard({
   // V3.402 owner law: card face is name/cost/material chips only —
   // the explanation wall is folded behind «تفاصيل الخامات», closed
   // by default, never deleted.
+  // V3.3295 owner: details hide in «؟» inside «؟» — first «؟»
+  // short precise lines only, inner «؟» opens every detail.
   const honestyCard = (
     <details data-ui="material-panel" className="game-panel px-2.5 py-1.5">
-      <summary className="min-h-11 flex items-center cursor-pointer text-xs font-extrabold text-[#8A5F12]">
-        تفاصيل الخامات
+      <summary aria-label="تفاصيل مختصرة" className="min-h-11 flex items-center cursor-pointer text-base font-extrabold text-[#8A5F12]">
+        ؟
       </summary>
       <div className="mt-1.5 space-y-1">
-        {view.linesAr.map((line) => (
+        {view.linesAr.slice(0, 2).map((line) => (
           <div key={line} className="text-xs font-semibold text-[#6F5528]">
             {line}
           </div>
         ))}
+        <details data-ui="material-panel-full">
+          <summary aria-label="كل التفاصيل" className="min-h-11 flex items-center cursor-pointer text-base font-extrabold text-[#8A5F12]">
+            ؟ تفاصيل الخامات كلها
+          </summary>
+          <div className="mt-1.5 space-y-1">
+            {view.linesAr.map((line) => (
+              <div key={line} className="text-xs font-semibold text-[#6F5528]">
+                {line}
+              </div>
+            ))}
+          </div>
+        </details>
       </div>
     </details>
   );
