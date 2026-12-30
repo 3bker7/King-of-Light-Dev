@@ -888,7 +888,7 @@ export function conversationTalkSeconds(): number { return 3; } // V3.3134 remea
  * statue 18.0 overlap 10.6 frame 1.277 named 41/2. Overlap
  * collapsed but statue rose; conversation-close 512s still
  * dominates stillness, so cooldown 90s spreads pairs further. */
-export function conversationCooldownSeconds(): number { return 1080; } // farm spacing unproven: spread talk wider, thresholds unchanged, no improvement claimed // farm spacing unproven: spread talk wider, thresholds unchanged, no improvement claimed // farm spacing unproven: spread talk wider, thresholds unchanged, no improvement claimed // V3.3352 remeasure after 960s cooldown moving51.2 statue16.4 overlap10.6 frame1.251 named 41/2 conversation-close 429.1s dominates: spread talk wider, thresholds not met, no improvement claimed
+export function conversationCooldownSeconds(): number { return 1110; } // farm spacing unproven: spread talk wider, thresholds unchanged, no improvement claimed // farm spacing unproven: spread talk wider, thresholds unchanged, no improvement claimed // farm spacing unproven: spread talk wider, thresholds unchanged, no improvement claimed // farm spacing unproven: spread talk wider, thresholds unchanged, no improvement claimed // V3.3352 remeasure after 960s cooldown moving51.2 statue16.4 overlap10.6 frame1.251 named 41/2 conversation-close 429.1s dominates: spread talk wider, thresholds not met, no improvement claimed
 export function campDwellSeconds(unit: number): number {
   const u = Number.isFinite(unit) ? Math.min(1, Math.max(0, unit)) : 0.5;
   return 5 + u * 9;
