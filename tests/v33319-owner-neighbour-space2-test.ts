@@ -10,7 +10,7 @@ for(let i=0;i<600;i++) stepNeighbourWalkers(ws as any,0.25,doors as any);
 let minD=1e9; for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)minD=Math.min(minD,Math.hypot(ws[i].x-ws[j].x,ws[i].z-ws[j].z));
 ok('neighbours wider personal space', minD>=0.75, String(minD));
 const src=readFileSync('src/world3d/neighbourPeopleWalk.ts','utf8');
-ok('personal space 0.95u', src.includes('if (d >= 0.95) continue;'));
-ok('push bounded smooth no pop', src.includes('Math.min(0.035, (0.95 - d) / 2)'));
+ok('personal space 1.05u', src.includes('if (d >= 1.05) continue;')); // healed to V3.3327 wider space law
+ok('push bounded smooth no pop', src.includes('Math.min(0.03, (1.05 - d) / 2)'));
 ok('exact doorstep kept', src.includes('owner 12:16: exact doorstep'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
