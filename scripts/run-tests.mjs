@@ -2972,6 +2972,7 @@ export const CURATED = [
   'tests/v33424-obsidian-decision-test.ts',
   'tests/v33425-owner-neighbour-space15-test.ts',
   'tests/v33426-owner-map-calm-deeper13-test.ts',
+  'tests/v33427-registry-owner1648-deeper5-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
