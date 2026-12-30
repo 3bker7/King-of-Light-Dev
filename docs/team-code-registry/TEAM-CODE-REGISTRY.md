@@ -184,3 +184,9 @@
 - V3.3186 sample n: needs/night-building curated green; noor-brain-economy-brakes/noor-brain named unlisted not promoted. Batch V3.3182-V3.3189: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3188 oliveDecision ذكاء مواطنين مدمج. Batch V3.3182-V3.3189: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3190 farm remeasure after 390s cooldown moving 52.2 statue 15.2 overlap 11.1 frame 1.300 named 41/2; conversation cooldown 420s.
+- V3.3191 owner HUD theme name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3192 owner night hemi ground warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3193 datesDecision ذكاء مواطنين مدمج.
+- V3.3194 sample o: offline-determinism curated green; objective-display named unlisted not promoted. Batch V3.3190-V3.3197: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
