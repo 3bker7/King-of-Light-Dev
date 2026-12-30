@@ -1,6 +1,6 @@
 {
- "version": "V3.3429",
- "digest": "fbaa4c6e24c03cbffbf3a6cf11cbaf26f36740602cc1c08be59c0f55e44d0558",
+ "version": "V3.3430",
+ "digest": "43a2684bfd050b9554ca2233a7e0117f68d7832927fa0b43ca279807af37b627",
  "files": [
   {
    "path": "index.html",
@@ -1162,7 +1162,7 @@
   },
   {
    "path": "src/components/TopBar.tsx",
-   "sha256": "ad9c570e6b150ca5d0ee51933b8da6604f864991715ea12b58c524dbd266497f",
+   "sha256": "03cbb0b312a44458d14307d03967c26761288ac08081b83a19893d3231067f54",
    "size": 80983,
    "class": "src"
   },
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "52867c8165a26869cf0c1334e3db30cf73158a56fa023ccc4c90c8fda85b224f",
+   "sha256": "db7efd444a0ce254cc6056362a8b1ceb80eb071bd75b8540530116c5398f7879",
    "size": 15543,
    "class": "src"
   },

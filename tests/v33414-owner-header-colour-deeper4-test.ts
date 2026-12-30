@@ -4,6 +4,6 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3414', Number(GAME_VERSION.replace('V3.',''))>=3414, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33414-owner-header-colour-deeper4-test.ts'"));
 const top=readFileSync('src/components/TopBar.tsx','utf8');
-ok('header deep warm teal deeper4', top.includes('bg-gradient-to-l from-[#05201C] via-[#0E4037] to-[#092E28]'));
+ok('header deep warm teal deeper4', top.includes('bg-gradient-to-l from-[#041C19] via-[#0C3830] to-[#082822]'));
 ok('no neon header', !top.includes('via-[#4FE8C0]'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
