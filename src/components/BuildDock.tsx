@@ -712,7 +712,7 @@ export function BuildDock({
 
       {/* Mobile Bottom Sheet (owner 12:16: menus smaller, max 38% height, scene stays hero) */}
       {isNarrow && openCategory && openThemes.length > 0 && (
-        <div id="build-category-panel" data-ui="build-sheet" role="region" aria-label={STRINGS.categories[openCategory]} className="lg:hidden fixed inset-x-0 bottom-[64px] z-30 px-2 pb-1.5 pointer-events-none">
+        <div id="build-category-panel" data-ui="build-sheet" role="region" aria-label={STRINGS.categories[openCategory]} className="lg:hidden fixed inset-x-0 bottom-[56px] z-30 px-2 pb-1.5 pointer-events-none">
           <div className="panel-rise pointer-events-auto w-full max-h-[38dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 bg-[#F4E7C8] border-b border-[#E3D3AC] panel-pinned-header">
               <div className="flex items-center gap-1.5 text-[#2B2118]">
@@ -750,7 +750,7 @@ export function BuildDock({
       <nav
         aria-label={STRINGS.buildDock.title}
         data-ui="bottom-homes"
-        className="lg:hidden h-[64px] w-full bg-[#0E3A34] border-t-2 border-[#C9962E]/60 px-1 min-[390px]:px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center justify-around min-[560px]:justify-center gap-0.5 min-[390px]:gap-1 min-[560px]:gap-4 shrink-0 z-30"
+        className="lg:hidden h-[56px] w-full bg-[#0E3A34] border-t-2 border-[#C9962E]/60 px-1 min-[390px]:px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center justify-around min-[560px]:justify-center gap-0.5 min-[390px]:gap-1 min-[560px]:gap-4 shrink-0 z-30"
       >
         <button
           type="button"
@@ -762,7 +762,7 @@ export function BuildDock({
           data-crown-button="true"
           title={STRINGS.inspector.palaceTitle}
           aria-label={STRINGS.inspector.palaceTitle} data-tutorial-target="panel:palace"
-          className={`min-h-11 relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
+          className={`min-h-11 relative w-12 h-[46px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
             kingdomOpen
               ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118]'
               : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]'
@@ -777,7 +777,7 @@ export function BuildDock({
         </button>
 
         <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء" data-tutorial-target="panel:search-place"
-          className="min-h-11 w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
+          className="min-h-11 w-12 h-[46px] rounded-2xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B]">
           <Search className="w-5 h-5" /><span className="text-xs font-black leading-none">بحث</span>
         </button>
         {CATEGORY_ORDER.map((cat) => {
@@ -802,7 +802,7 @@ export function BuildDock({
                   ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
                   : STRINGS.categories[cat]
               }
-              className={`min-h-11 relative w-12 h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
+              className={`min-h-11 relative w-12 h-[46px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
                 isOpen
                   ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A]'
                   : locked
