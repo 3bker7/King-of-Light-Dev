@@ -272,3 +272,8 @@
 
 - V3.3275 ivoryDecision ذكاء مواطنين مدمج.
 - V3.3276 owner HUD prayer attendance wraps two lines; night fog warm lifted readable, noon unchanged. No owner closure without Ahmed phone. Batch V3.3270-V3.3277: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3278 farm remeasure after 720s cooldown moving 50.5 statue 18.2 overlap 6.1 frame 1.260 named 41/2; conversation cooldown 750s. Thresholds moving>=53 statue<=5 not met; no improvement claimed.
+- V3.3279 owner HUD account email wraps two lines; night hemi sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3280 jadeDecision citizen AI integrated.
+- V3.3281 sample z: freeze chunked/startup named unlisted failing not promoted; prior sample-z promote curated green. Batch V3.3278-V3.3285: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) - no owner closure without Ahmed phone proof.
