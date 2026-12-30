@@ -214,3 +214,5 @@
 - V3.3216 owner night hemi sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3217 silkDecision ذكاء مواطنين مدمج.
 - V3.3218 sample r: collision-quality curated green; render-diagnostics named unlisted not promoted. Batch V3.3214-V3.3221: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3220 linenDecision ذكاء مواطنين مدمج. Batch V3.3214-V3.3221: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
