@@ -1134,18 +1134,11 @@ export function createPriceTagTexture(
   const [canvas, ctx] = createCanvas(256, 80);
   ctx.clearRect(0, 0, 256, 80);
 
-  // Parchment pill badge with gold border
-  ctx.fillStyle = affordable ? 'rgba(251, 243, 223, 0.94)' : 'rgba(232, 220, 200, 0.86)';
-  ctx.strokeStyle = affordable ? '#C9962E' : '#A67C52';
-  ctx.lineWidth = 5;
+  // V3.3294 owner: no white strip on purchasable land — gold
+  // symbol and price only, readable straight on the land.
+  // Drawn gold coin beside the price
   ctx.beginPath();
-  ctx.roundRect(8, 10, 240, 60, 26);
-  ctx.fill();
-  ctx.stroke();
-
-  // Drawn gold coin on the left
-  ctx.beginPath();
-  ctx.arc(42, 40, 16, 0, Math.PI * 2);
+  ctx.arc(64, 40, 20, 0, Math.PI * 2);
   ctx.fillStyle = affordable ? '#E6B64B' : '#B89C68';
   ctx.fill();
   ctx.lineWidth = 3;
@@ -1153,24 +1146,26 @@ export function createPriceTagTexture(
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(42, 40, 9, 0, Math.PI * 2);
+  ctx.arc(64, 40, 11, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(255, 248, 210, 0.75)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Crisp Latin price number
-  ctx.fillStyle = affordable ? '#2B2118' : '#7A4338';
-  ctx.font = '800 27px Cairo, sans-serif';
-  ctx.textAlign = 'center';
+  // Price only, big and clear, dark outline so it reads on sand.
+  ctx.font = '800 38px Cairo, sans-serif';
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  // Explicitly LAND cost; building cost is shown separately before build.
-  ctx.fillText(`أرض ${price}`, 146, 42);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = 'rgba(43, 33, 24, 0.92)';
+  ctx.strokeText(String(price), 94, 42);
+  ctx.fillStyle = affordable ? '#FFE9A8' : '#F0B8A8';
+  ctx.fillText(String(price), 94, 42);
   if (!affordable) {
     ctx.strokeStyle = '#B03A2E';
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(70, 62);
-    ctx.lineTo(232, 18);
+    ctx.moveTo(88, 64);
+    ctx.lineTo(210, 16);
     ctx.stroke();
   }
 

@@ -1,6 +1,6 @@
 {
- "version": "V3.3293",
- "digest": "4a1e518ce4f4a06b92631821b6887a7a5cfb89f966568c22ac5071b77debc27c",
+ "version": "V3.3294",
+ "digest": "d8e0ba55dce9bfd1b348c030959e9dd024aa38d42400e5d36a22db0f13b88f12",
  "files": [
   {
    "path": "index.html",
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6d1f6967c43f18793935a356af6b642315ae13353afba5cb11d75a186e619e99",
+   "sha256": "a21c9fe33c28c59ea55430fb91a292dad281dff85e411e60689806074393ce5d",
    "size": 15543,
    "class": "src"
   },
@@ -2649,6 +2649,12 @@
    "class": "src"
   },
   {
+   "path": "src/ui/phoneMenuTextLegibilityGuard.ts",
+   "sha256": "2dfe74e9628ebfdf22381d6bbe49381db862c90138759a31cbf7de412242a765",
+   "size": 11696,
+   "class": "src"
+  },
+  {
    "path": "src/world3d/WorldEngine.ts",
    "sha256": "6cf0bfe72de8c83e01045c298ee1a593b61fff8b30cb75f70bc36080680057c7",
    "size": 269224,
@@ -2794,8 +2800,8 @@
   },
   {
    "path": "src/world3d/textures.ts",
-   "sha256": "b125d917d22c937022e5f99d3a3415fbe6526024c9c887f411bb076fc514a711",
-   "size": 51523,
+   "sha256": "181d5f4c6c3234b91def2ca7921d52bc9ef39c29b6746dc08d7c7acb50c2f70a",
+   "size": 51417,
    "class": "src"
   },
   {
