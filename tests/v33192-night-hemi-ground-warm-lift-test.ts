@@ -4,7 +4,7 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3192', Number(GAME_VERSION.replace('V3.',''))>=3192, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33192-night-hemi-ground-warm-lift-test.ts'"));
 const src=readFileSync('src/world3d/skyCycle.ts','utf8');
-ok('night hemi ground warm lifted readable', src.includes('const NIGHT_HEMI_GROUND_HEX = 0xc09a63;'));
+ok('night hemi ground warm lifted readable', src.includes('const NIGHT_HEMI_GROUND_HEX = 0xc5a06a;'));
 ok('noon hemi ground unchanged', src.includes('const NOON_HEMI_GROUND_HEX = 0xcaa96a;'));
 ok('night fog warm kept', src.includes('const NIGHT_FOG_HEX = 0x605747;'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
