@@ -277,3 +277,6 @@
 - V3.3279 owner HUD account email wraps two lines; night hemi sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3280 jadeDecision citizen AI integrated.
 - V3.3281 sample z: freeze chunked/startup named unlisted failing not promoted; prior sample-z promote curated green. Batch V3.3278-V3.3285: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) - no owner closure without Ahmed phone proof.
+
+- V3.3283 onyxDecision citizen AI integrated.
+- V3.3284 owner HUD modal email wraps two lines; night moon warm lifted readable, noon unchanged. No owner closure without Ahmed phone. Batch V3.3278-V3.3285: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) - no owner closure without Ahmed phone proof.
