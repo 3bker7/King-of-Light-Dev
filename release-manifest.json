@@ -1,6 +1,6 @@
 {
- "version": "V3.3231",
- "digest": "97d7fb5cba9e5bc5a2499d09afe1bec54b0da8b2a9a60fc9c258ed7612c66bc4",
+ "version": "V3.3232",
+ "digest": "c1ed573afbf2ea5147847e3ac5e9795355c3d90089dedf2ee83406b6a21e3b30",
  "files": [
   {
    "path": "index.html",
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8ffe9f86b9459d8ad2240505638c874537ec4cc86d48a6fcda6b97e84ae529fd",
+   "sha256": "c291c4a535c20edb6b9bd0059e529800824c3727b3958ea81dbb110a6f47c304",
    "size": 15543,
    "class": "src"
   },
@@ -2764,7 +2764,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "1a63e277dbb4ed1261917b944b88e3eaf0395b07811de60cb2d41ca01280f9e6",
+   "sha256": "5ae7a188817a3b6933c021b068720f564114c23a634a070f0dddffd71c5abf18",
    "size": 12854,
    "class": "src"
   },
