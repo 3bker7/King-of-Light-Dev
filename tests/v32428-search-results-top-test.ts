@@ -39,9 +39,9 @@ ok('panel mounts on searchOpen only, input outside results body',
   src.includes('id="search-panel"') &&
   src.indexOf('aria-label="حقل البحث"') <
     src.indexOf('max-h-[50dvh] overflow-y-auto'));
-ok('query edit swaps results in place, 12 cap',
+ok('query edit swaps results in place, 40 cap',
   src.includes('onChange={(e) => { setSearchQuery(e.target.value);') &&
-  src.includes('searchEverything(searchQuery, 12,'));
+  src.includes('searchEverything(searchQuery, 40,'));
 ok('one results scroll body',
   (src.match(/max-h-\[50dvh\] overflow-y-auto/g) ?? []).length === 1);
 ok('useLayoutEffect + useRef imported',

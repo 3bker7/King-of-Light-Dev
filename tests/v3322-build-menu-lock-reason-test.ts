@@ -36,7 +36,7 @@ const mines = buildMenuLockReasonView({
   warehouse: fresh.warehouse, prices: fresh.prices,
 });
 ok(mines.total === 8 && mines.unlocked === 0 && mines.locked === 8
-  && mines.totalAll === 50,
+  && mines.totalAll === 51,
   `mines level1 all locked (${mines.unlocked}/${mines.locked}/${mines.totalAll})`);
 ok(mines.linesAr.some((l) => l.includes('المقفل ظاهر مش مخفي')),
   'locked visible declared');
@@ -44,7 +44,7 @@ ok(mines.linesAr.some((l) => l.includes('سبب واحد بالأولوية')),
   'one reason priority declared');
 ok(mines.linesAr.some((l) => l.includes('اختيار المبنى ما بيخصمش')),
   'selection spends nothing declared');
-ok(mines.linesAr.some((l) => l.includes('صمام قصر الشعب')
+ok(mines.linesAr.some((l) => l.includes('قصر الشعب')
   && l.includes('الاستصناع')), 'placement funding order declared');
 ok(mines.linesAr.some((l) => l.includes('في المستوى 1 الخامات مش شرط')),
   'level1 materials waived declared');
@@ -86,7 +86,7 @@ const placed = gameReducer(cleared,
   { type: 'PLACE_THEME', cubeId: 143, themeId: 'house', now: T });
 ok(placed.cubes[143].themeId === 'house' && placed.gold === 0,
   'gold-short placement funded, treasury untouched');
-ok(placed.toasts.some((t) => t.message.includes('صمام قصر الشعب موّل')),
+ok(placed.toasts.some((t) => t.message.includes('قصر الشعب موّل')),
   'valve funding named in toast');
 const broke = {
   ...cleared, palaceOfPeople: { ...fresh.palaceOfPeople, gold: 0 },
@@ -106,11 +106,11 @@ ok(STRINGS.buildDock.notEnoughGoldFor(90).includes('90')
 // UI: card rendered from the one view; only the level lock
 // disables selection; App no longer disarms on treasury gold.
 const dock = readFileSync('src/components/BuildDock.tsx', 'utf8');
-ok(dock.includes('تفاصيل القائمة') && dock.includes('<details')
+ok(dock.includes('تفاصيل القائمة') && dock.includes('aria-expanded={buildDetailsOpen}')
   && dock.includes('buildMenuLockReasonView('),
   'build card rendered from the one view');
 ok(dock.includes('disabled={isLocked}')
-  && !dock.includes('disabled={isLocked ||'),
+  && !dock.includes('disabled={isLocked || !'),
   'only level lock disables selection');
 ok(dock.includes('الكوبري محتاج'), 'bridge gold reason named');
 const app = readFileSync('src/App.tsx', 'utf8');

@@ -1,0 +1,14 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3263', Number(GAME_VERSION.replace('V3.',''))>=3263, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33263-build-search-details-test.ts'"));
+import { searchEverything } from '../src/game/globalSearch';
+const dock=readFileSync('src/components/BuildDock.tsx','utf8');
+const cubes=Array.from({length:20},(_,i)=>({id:i,row:Math.floor(i/5),col:i%5,owner:'player',themeId:'bakery',secondThemeId:null}));
+const found=searchEverything('مخبز موجود',40,{cubes:cubes as never});
+ok('existing search beyond twelve', found.filter((r)=>r.kind==='existingBuilding').length>=20, String(found.length));
+ok('dock asks forty results', dock.includes('searchEverything(searchQuery, 40'));
+ok('details is controlled button', dock.includes('aria-expanded={buildDetailsOpen}') && dock.includes('setBuildDetailsOpen'));
+ok('details native summary gone', !dock.includes('<summary'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

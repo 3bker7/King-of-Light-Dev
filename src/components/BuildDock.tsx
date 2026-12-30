@@ -197,6 +197,7 @@ export function BuildDock({
   // scrollTop and the new category opened mid-list. Reset to top
   // on category change, before paint (V3.2410 pattern).
   const buildScrollRef = useRef<HTMLDivElement>(null);
+  const [buildDetailsOpen, setBuildDetailsOpen] = useState(false);
   useLayoutEffect(() => {
     if (buildScrollRef.current) {
       buildScrollRef.current.scrollTop = 0;
@@ -221,7 +222,7 @@ export function BuildDock({
   };
   // V3.443/V3.446: closing (Escape or picking a result) keeps the
   // query so «ارجع: البحث» restores field + results; only X clears.
-  const searchResults = searchEverything(searchQuery, 12, { citizens, cubes, bridges, goals: searchGoals });
+  const searchResults = searchEverything(searchQuery, 40, { citizens, cubes, bridges, goals: searchGoals });
   // V3.2428: editing the query swaps the result list inside the
   // same mounted scroll body, so it inherited the previous
   // query's scrollTop and the new best results opened above the
@@ -330,10 +331,11 @@ export function BuildDock({
           wall is folded behind «تفاصيل», closed by default, never
           deleted. Cards come first. */}
       {openCategory && (
-        <details className="rounded-xl border border-[#C9962E]/60 bg-[#FBF3DF] px-2.5 py-1.5">
-          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-extrabold text-[#8A5F12]">
-            تفاصيل القائمة
-          </summary>
+        <div className="rounded-xl border border-[#C9962E]/60 bg-[#FBF3DF] px-2.5 py-1.5">
+          <button type="button" aria-expanded={buildDetailsOpen} onClick={() => setBuildDetailsOpen((v) => !v)} className="flex min-h-11 w-full cursor-pointer items-center justify-between text-xs font-extrabold text-[#8A5F12]">
+            <span>تفاصيل القائمة</span><span>{buildDetailsOpen ? 'إخفاء' : 'إظهار'}</span>
+          </button>
+          {buildDetailsOpen && (
           <div className="mt-1.5 space-y-1">
             {buildMenuLockReasonView({
               category: openCategory, level, isDeveloper, gold, warehouse, prices,
@@ -343,7 +345,8 @@ export function BuildDock({
               </div>
             ))}
           </div>
-        </details>
+          )}
+        </div>
       )}
       {openThemes.map((id) => {
         const def = THEMES[id];
