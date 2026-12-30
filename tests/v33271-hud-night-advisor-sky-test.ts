@@ -8,5 +8,5 @@ const sky=readFileSync('src/world3d/skyCycle.ts','utf8');
 ok('advisor step wraps two lines', hud.includes('line-clamp-2 break-words leading-[22px]">· {advisorStepAr}'));
 ok('night sky warm lifted readable', sky.includes('const NIGHT_SKY_HEX = 0x544e42;'));
 ok('noon fog unchanged', sky.includes('const NOON_FOG_HEX = 0xe8d9b0;'));
-ok('night fog warm kept', sky.includes('const NIGHT_FOG_HEX = 0x655c4c;'));
+ok('night fog warm kept', sky.includes('const NIGHT_FOG_HEX = 0x6a6150;'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

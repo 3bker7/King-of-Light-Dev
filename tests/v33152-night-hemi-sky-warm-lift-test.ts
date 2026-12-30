@@ -6,5 +6,5 @@ ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'t
 const src=readFileSync('src/world3d/skyCycle.ts','utf8');
 ok('night hemi sky warm lifted readable', src.includes('const NIGHT_HEMI_SKY_HEX = 0xbab8ab;'));
 ok('noon hemi sky unchanged', src.includes('const NOON_HEMI_SKY_HEX = 0xcfe8ef;'));
-ok('night fog warm kept', src.includes('const NIGHT_FOG_HEX = 0x655c4c;'));
+ok('night fog warm kept', src.includes('const NIGHT_FOG_HEX = 0x6a6150;'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

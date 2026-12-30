@@ -1,6 +1,6 @@
 {
- "version": "V3.3275",
- "digest": "193e2b97c1a0f32c174e3f9631cdfdaf8dc84a0c9247ecb896806fd608681393",
+ "version": "V3.3276",
+ "digest": "569b2e493606e49e1fc8245f1c8037369d15046596f57f60b5cf40a68e7c7585",
  "files": [
   {
    "path": "index.html",
@@ -1108,8 +1108,8 @@
   },
   {
    "path": "src/components/PrayerBanner.tsx",
-   "sha256": "6666a6dd664e363a1a9d9b22747cda54617e688fec7d7d5a3d41d6ec58b583ac",
-   "size": 2390,
+   "sha256": "d99e61b0c08aac0fbdcec7bc39347fd4ceffe91096805cd6c15c58bb712ce7ef",
+   "size": 2406,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "0e4a1390d62f60f3879700115649bce3c4e527dff3d4971bcdcce4795bf4c1ab",
+   "sha256": "f2d684a44f5caed04494f2491feb070872b2a6163536774a1fad168710176e8c",
    "size": 15543,
    "class": "src"
   },
@@ -2764,7 +2764,7 @@
   },
   {
    "path": "src/world3d/skyCycle.ts",
-   "sha256": "72912a5cd46f71efb43637fc583b18d66b28e5aaabc88af82725514fc7699333",
+   "sha256": "372e439c17ec55c593e7a17a59fde660e956d2a20da873726a91006bb06d7d64",
    "size": 12854,
    "class": "src"
   },
