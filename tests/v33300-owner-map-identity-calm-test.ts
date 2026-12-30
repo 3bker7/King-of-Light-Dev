@@ -6,6 +6,6 @@ ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'t
 const w=readFileSync('src/world3d/wilderness.ts','utf8');
 ok('no pink purple random flowers', !w.includes('0xd9a7b8') && !w.includes('0xc9a3d9'));
 ok('flowers warm desert tones', w.includes('0xe3c878') && w.includes('0xd8b878'));
-ok('scatter calmer', w.includes('if (roll > 0.5) continue;'));
+ok('scatter calmer', w.includes('if (roll > 0.42) continue;')); // healed to V3.3308 deeper calm law
 ok('biome identity kept', w.includes('w.plain >= w.plateau') && w.includes('w.plateau >= w.desert'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

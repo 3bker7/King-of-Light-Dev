@@ -2854,6 +2854,7 @@ export const CURATED = [
   'tests/v33305-registry-owner1216-batch-test.ts',
   'tests/v33306-owner-menu-header-deeper-test.ts',
   'tests/v33307-owner-land-name-surfaces-test.ts',
+  'tests/v33308-owner-map-calm-deeper-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
