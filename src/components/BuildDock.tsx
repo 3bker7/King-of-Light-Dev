@@ -521,7 +521,7 @@ export function BuildDock({
             <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
               className="w-11 h-11 shrink-0 rounded-lg bg-[#E7D5AE]/60 flex items-center justify-center"><X className="w-4 h-4" /></button>
           </div>
-          <div ref={searchResultsRef} className="mt-2 max-h-[15dvh] overflow-y-auto space-y-1">
+          <div ref={searchResultsRef} className="mt-2 max-h-[13dvh] overflow-y-auto space-y-1">
             {searchQuery.trim() && searchResults.length === 0 && (
               <div role="status" aria-live="polite" className="px-2 py-3 text-center text-xs font-bold text-[#6F5C43]">مفيش نتيجة لكده — جرّب كلمة تانية</div>
             )}
@@ -713,7 +713,7 @@ export function BuildDock({
       {/* Mobile Bottom Sheet (owner 12:16 deeper: menus smaller, max 34% height, scene stays hero) */}
       {isNarrow && openCategory && openThemes.length > 0 && (
         <div id="build-category-panel" data-ui="build-sheet" role="region" aria-label={STRINGS.categories[openCategory]} className="lg:hidden fixed inset-x-0 bottom-[33px] z-30 px-2 pb-1.5 pointer-events-none">
-          <div className="panel-rise pointer-events-auto w-full max-h-[15dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div className="panel-rise pointer-events-auto w-full max-h-[13dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 bg-[#F4E7C8] border-b border-[#E3D3AC] panel-pinned-header">
               <div className="flex items-center gap-1.5 text-[#2B2118]">
                 <CategoryIcon
