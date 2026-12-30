@@ -2944,6 +2944,7 @@ export const CURATED = [
   'tests/v33396-owner-mill-anti-loop-deeper2-test.ts',
   'tests/v33397-owner-lag-mill-search-deeper2-test.ts',
   'tests/v33398-owner-header-colour-deeper2-test.ts',
+  'tests/v33399-farm-conversation-cooldown1020-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
