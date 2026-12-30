@@ -161,7 +161,7 @@ export function millAnchorCap(
 export function millTargetBreaksLoop(
   prev: { x: number; z: number } | null, cx: number, cz: number,
 ): boolean {
-  return !prev || Math.hypot(cx - prev.x, cz - prev.z) >= 2.0; // owner 16:48 deeper3: wider anti-loop radius, real travel not bounce
+  return !prev || Math.hypot(cx - prev.x, cz - prev.z) >= 2.3; // owner 16:48 deeper4: wider anti-loop radius, real travel not bounce
 }
 export function millAcceptClearance(crowdedEscape: boolean, nearest: number): number {
   // V3.3050 farm remeasure after mill step: moving 52.4%,
