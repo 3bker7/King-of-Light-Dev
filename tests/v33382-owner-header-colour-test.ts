@@ -4,6 +4,6 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3382', Number(GAME_VERSION.replace('V3.',''))>=3382, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33382-owner-header-colour-test.ts'"));
 const top=readFileSync('src/components/TopBar.tsx','utf8');
-ok('header balanced deep teal gold', top.includes('bg-gradient-to-l from-[#021210] via-[#082822] to-[#041B17]'));
+ok('header balanced deep teal gold', top.includes('bg-gradient-to-l from-[#01100E] via-[#062019] to-[#031511]'));
 ok('no neon header colour', !top.includes('via-[#4FE8C0]'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
