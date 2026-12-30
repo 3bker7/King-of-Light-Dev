@@ -2760,6 +2760,7 @@ export const CURATED = [
   'tests/v33212-wool-decision-test.ts',
   'tests/v33213-registry-3212-test.ts',
   'tests/v33214-farm-conversation-cooldown510-test.ts',
+  'tests/v33215-hud-housing-queue-name-wrap-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',

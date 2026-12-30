@@ -1145,7 +1145,7 @@ export function PalaceOfficesOverlay({
                         className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]"
                       >
                         <div className="min-w-0">
-                          <div className="font-extrabold text-[#2B2118] truncate">
+                          <div className="font-extrabold text-[#2B2118] line-clamp-2 break-words">
                             <span className="text-[#8A5F12] tabular-nums-latin">
                               #{idx + 1}
                             </span>{' '}
