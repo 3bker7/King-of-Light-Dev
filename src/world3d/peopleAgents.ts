@@ -154,6 +154,15 @@ export function millAnchorCap(
  * every mill target at 1.15 clearance (statue 16.4%, moving
  * 48.6%); accept 0.95 — still body-width lawful, separation
  * holds personal space after arrival. */
+/** Owner 16:48: citizens stuck in a movement loop, not
+ *  actually going anywhere — milling bounced A->B->A.
+ *  A new mill point must break the loop: never within
+ *  1.0u of the previous mill point. */
+export function millTargetBreaksLoop(
+  prev: { x: number; z: number } | null, cx: number, cz: number,
+): boolean {
+  return !prev || Math.hypot(cx - prev.x, cz - prev.z) >= 1.0;
+}
 export function millAcceptClearance(crowdedEscape: boolean, nearest: number): number {
   // V3.3050 farm remeasure after mill step: moving 52.4%,
   // statue 17.5%. Dense frontage still rejects every target
@@ -640,6 +649,7 @@ interface LivingAgent {
   // (measured: 55.6% of visible body-time moved <0.6u in 30s,
   // walker share 5.4%). millTarget is that lawful claimed point.
   millTarget: AnchorPoint | null;
+  prevMillTarget: AnchorPoint | null;
   millAnchor: AnchorPoint | null;
   millTimer: number;
   // Motion2: stuck/loop detection for walkers — anchor + timer; a
@@ -3070,6 +3080,7 @@ export class PeopleAgentsManager {
       const dz = a.millTarget.z - a.z;
       const dist = Math.hypot(dx, dz);
       if (dist < 0.12) {
+        a.prevMillTarget = a.millTarget; // owner 16:48 anti-loop memory
         a.millTarget = null;
         a.millTimer = 0.7 + visualRandom() * 1.0; // V3.2518 duty cycle
         return false;
@@ -3127,6 +3138,7 @@ export class PeopleAgentsManager {
         // Stay at his place: milling is local, never a drift away
         // from the workplace / venue / doorstep he belongs to.
         if (Math.hypot(cx - a.millAnchor.x, cz - a.millAnchor.z) > millAnchorCap(a.state, crowdedEscape, millAction, a.workSpot?.themeId)) continue;
+        if (!millTargetBreaksLoop(a.prevMillTarget, cx, cz)) continue; // owner 16:48: no A-B-A loop
         if (this.overWater(cx, cz)) continue;
         if (this.pointInFootprintNear(cx, cz, this.ownFieldCubeId(a))) continue;
         if (isCorridorPinchPoint(this.streetGrid, cx, cz)) continue;
@@ -7096,7 +7108,9 @@ this.workSpotPoint(agent, agent.workSpotIdx);
             statusMarker: null,
             statusMarkerKind: '',
             millTarget: null,
-            millAnchor: null,
+            prevMillTarget: null,
+            prevMillTarget: null,
+      millAnchor: null,
             millTimer: 2 + deterministicUnit(id * 41 + 7) * 6,
             stuckTimer: 0,
             stuckAnchorX: 0,
