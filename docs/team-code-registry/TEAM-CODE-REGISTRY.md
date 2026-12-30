@@ -206,3 +206,5 @@
 - V3.3208 owner night fog warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3209 cottonDecision ذكاء مواطنين مدمج.
 - V3.3210 sample q: no literal q tests; collision/dynamic quality curated green. Batch V3.3206-V3.3213: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3212 woolDecision ذكاء مواطنين مدمج. Batch V3.3206-V3.3213: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
