@@ -2911,6 +2911,7 @@ export const CURATED = [
   'tests/v33363-registry-owner1216-deeper7-test.ts',
   'tests/v33364-owner-menu-header-deeper8-test.ts',
   'tests/v33365-owner-land-name-skipped8-test.ts',
+  'tests/v33366-owner-map-calm-deeper8-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
