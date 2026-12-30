@@ -2770,6 +2770,7 @@ export const CURATED = [
   'tests/v33222-farm-conversation-cooldown540-test.ts',
   'tests/v33223-hud-visa-applicant-name-wrap-test.ts',
   'tests/v33224-night-hemi-ground-warm-lift2-test.ts',
+  'tests/v33225-timber-decision-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
