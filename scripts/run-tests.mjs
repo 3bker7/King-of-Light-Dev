@@ -2793,6 +2793,7 @@ export const CURATED = [
   'tests/v33245-registry-3244-test.ts',
   'tests/v33246-farm-conversation-cooldown630-test.ts',
   'tests/v33247-hud-citizen-registry-name-wrap-test.ts',
+  'tests/v33248-night-moon-warm-lift2-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
