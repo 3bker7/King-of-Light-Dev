@@ -2828,6 +2828,7 @@ export const CURATED = [
   'tests/v33280-jade-decision-test.ts',
   'tests/v33281-sample-z-test.ts',
   'tests/v33282-registry-3281-test.ts',
+  'tests/v33283-onyx-decision-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
