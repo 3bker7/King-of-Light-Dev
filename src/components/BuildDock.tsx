@@ -712,7 +712,7 @@ export function BuildDock({
 
       {/* Mobile Bottom Sheet (owner 12:16 deeper: menus smaller, max 34% height, scene stays hero) */}
       {isNarrow && openCategory && openThemes.length > 0 && (
-        <div id="build-category-panel" data-ui="build-sheet" role="region" aria-label={STRINGS.categories[openCategory]} className="lg:hidden fixed inset-x-0 bottom-[33px] z-30 px-2 pb-1.5 pointer-events-none">
+        <div id="build-category-panel" data-ui="build-sheet" role="region" aria-label={STRINGS.categories[openCategory]} className="lg:hidden fixed inset-x-0 bottom-[31px] z-30 px-2 pb-1.5 pointer-events-none">
           <div className="panel-rise pointer-events-auto w-full max-h-[11dvh] bg-[#FBF3DF] border-2 border-[#C9962E] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-3 py-2 bg-[#F4E7C8] border-b border-[#E3D3AC] panel-pinned-header">
               <div className="flex items-center gap-1.5 text-[#2B2118]">
@@ -750,7 +750,7 @@ export function BuildDock({
       <nav
         aria-label={STRINGS.buildDock.title}
         data-ui="bottom-homes"
-        className="lg:hidden h-[33px] w-full bg-[#0E3A34] border-t-2 border-[#C9962E]/60 px-1 min-[390px]:px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center justify-around min-[560px]:justify-center gap-0.5 min-[390px]:gap-1 min-[560px]:gap-4 shrink-0 z-30"
+        className="lg:hidden h-[31px] w-full bg-[#0E3A34] border-t-2 border-[#C9962E]/60 px-1 min-[390px]:px-1.5 pb-[env(safe-area-inset-bottom)] flex items-center justify-around min-[560px]:justify-center gap-0.5 min-[390px]:gap-1 min-[560px]:gap-4 shrink-0 z-30"
       >
         <button
           type="button"
