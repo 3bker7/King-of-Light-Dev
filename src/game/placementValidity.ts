@@ -5,6 +5,7 @@ import {
   type PlacementRefusalReason,
 } from './production';
 import { STRINGS } from './strings';
+import { landDisplayNameAr } from './landName'; // owner 12:16: land named by use/owner, never land+number
 import type { Cube, SlotIndex, ThemeId } from './types';
 import { validatePlacementClearance } from '../world3d/streetPathing';
 import { cellToWorldCenter } from '../world3d/worldMath';
@@ -397,7 +398,7 @@ export function nearestValidPlotAr(ctx: PlacementContext, from: Cube, themeId: T
     if (d < bestDist) { bestDist = d; best = cand; }
   }
   return best
-    ? ` أقرب أرض ينفع فيها: صف ${best.row + 1}، عمود ${best.col + 1}.`
+    ? ` أقرب أرض ينفع فيها: ${landDisplayNameAr(best)}.`
     : ' لا أرض صالحة — اشترِ أرضًا أو اهدم مبنى.';
 }
 

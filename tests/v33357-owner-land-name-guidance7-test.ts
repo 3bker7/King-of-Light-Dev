@@ -1,0 +1,10 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3357', Number(GAME_VERSION.replace('V3.',''))>=3357, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33357-owner-land-name-guidance7-test.ts'"));
+const pv=readFileSync('src/game/placementValidity.ts','utf8');
+ok('guidance imports real land name', pv.includes("import { landDisplayNameAr } from './landName';"));
+ok('nearest plot named by use or owner', pv.includes('أقرب أرض ينفع فيها: ${landDisplayNameAr(best)}'));
+ok('no row col guidance', !pv.includes('صف ${best.row + 1}'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

@@ -1,6 +1,6 @@
 {
- "version": "V3.3356",
- "digest": "9eee15d53d0f1566b414d4460bb53cdfbc83f5186dc9477722e261b10c3af766",
+ "version": "V3.3357",
+ "digest": "9253ea1bb343749a321aed8b4ffbd88f5df22b875b020cf961f9c09522ad83e3",
  "files": [
   {
    "path": "index.html",
@@ -2116,8 +2116,8 @@
   },
   {
    "path": "src/game/placementValidity.ts",
-   "sha256": "cabb23664ee187909ea50cff4074d80af690a9b885eaceb0ef1f068e33f993ca",
-   "size": 19919,
+   "sha256": "a0fff4861927463bfeadd03fcffa0ab6924a49cfb55ef79a80042cd38a8ccda0",
+   "size": 20005,
    "class": "src"
   },
   {
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "ec839233461e1404930c745026ca5779bed7df93f59b9e8cdbcdb884fb867ce6",
+   "sha256": "e3c017ebbadd7393eb5ebbf9c51b76354f6c4aee72bd984bcceb811a614dfa75",
    "size": 15543,
    "class": "src"
   },
