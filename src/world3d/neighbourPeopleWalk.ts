@@ -337,9 +337,9 @@ export function separateNeighbourWalkers(walkers: NeighbourWalker[]): void {
       const a = walkers[i], b = walkers[j];
       let dx = b.x - a.x, dz = b.z - a.z;
       let d = Math.hypot(dx, dz);
-      if (d >= 2.6) continue;
+      if (d >= 2.7) continue;
       if (d < 1e-6) { dx = (j - i) * 0.01; dz = 0.01; d = Math.hypot(dx, dz); }
-      const push = Math.min(0.006, (2.6 - d) / 2); // owner 12:16 deeper18: wider space, smoother bounded push, no pop/disappear
+      const push = Math.min(0.005, (2.7 - d) / 2); // owner 12:16 deeper19: wider space, smoother bounded push, no pop/disappear
       const ux = dx / d, uz = dz / d;
       a.x -= ux * push; a.z -= uz * push;
       b.x += ux * push; b.z += uz * push;

@@ -3002,6 +3002,7 @@ export const CURATED = [
   'tests/v33454-owner-header-colour-deeper9-test.ts',
   'tests/v33455-farm-conversation-cooldown1230-test.ts',
   'tests/v33456-hematite-decision-test.ts',
+  'tests/v33457-owner-neighbour-space19-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
