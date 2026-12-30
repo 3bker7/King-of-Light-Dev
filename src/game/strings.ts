@@ -278,7 +278,7 @@ export const STRINGS = {
     },
     weaver: {
       name: 'ورشة نسيج',
-      summary: 'ينسج عامل 2 قطن إلى 2 قماش كل 75 ثانية، للملابس.',
+      summary: 'ينسج عامل 2 قطن أو كتان إلى 2 قماش كل 75 ثانية.',
     },
     clothing_factory: {
       name: 'مصنع ملابس',

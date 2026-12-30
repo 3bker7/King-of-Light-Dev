@@ -161,8 +161,8 @@ export function BuildingInfoCard({
                 يدخل:{' '}
                 {info.inputs.length > 0
                   ? info.inputs
-                      .map((i) => `${unitsCountAr(i.amount)} ${resourceName(i.resource)}`)
-                      .join(' + ')
+                      .map((i) => `${i.alternative ? ' أو ' : ''}${unitsCountAr(i.amount)} ${resourceName(i.resource)}`)
+                      .join(' + ').replace(' +  أو ', ' أو ')
                   : 'لا يحتاج مدخلات'}
               </p>
               <p className="text-xs font-bold leading-5 text-[#4F3F2B]">

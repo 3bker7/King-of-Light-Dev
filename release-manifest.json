@@ -1,6 +1,6 @@
 {
- "version": "V3.3263",
- "digest": "7e356c424f96bd0b86a2d578973c8c853955b1966cb522a9c20009873bdc743e",
+ "version": "V3.3264",
+ "digest": "0aa3e4ea9b5ed710c6a8f02d31b0a705e55cda25a127b0ba9ed94f9711fa91e4",
  "files": [
   {
    "path": "index.html",
@@ -988,14 +988,14 @@
   },
   {
    "path": "src/components/BuildDock.tsx",
-   "sha256": "12bc719f31187c6b25afe2a5a3b469313a677c940660bbc375c52ddf35122b5b",
-   "size": 37729,
+   "sha256": "d3058af5b8ebbada2f2fc93c825f7ec9e33f78158970a110641cb62b5053eeaf",
+   "size": 38097,
    "class": "src"
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "c80b94f5a1de5825f244d82d1f04c985132f8bcf988bee50eae968ed53e3aefa",
-   "size": 12265,
+   "sha256": "8d4b4ee2489495a70fdeecb189010a635ca8819cc4c130728ebe6f5770355182",
+   "size": 12328,
    "class": "src"
   },
   {
@@ -1366,8 +1366,8 @@
   },
   {
    "path": "src/game/buildMenu.ts",
-   "sha256": "9943b26e5c3f776ed0b58854eab1d32c59ca807d209142f4ee0fa748cd6bd99d",
-   "size": 6652,
+   "sha256": "4cb01c64ac0a0326d5baed0c62beea0c5f3ec2bef8064bf246088acdd922ba2a",
+   "size": 6657,
    "class": "src"
   },
   {
@@ -1378,8 +1378,8 @@
   },
   {
    "path": "src/game/buildingInfo.ts",
-   "sha256": "ea05ef5910e15affa910a50f4eeb3c642ac958c08ce25763b26d24861c41feec",
-   "size": 21976,
+   "sha256": "b6d047c406a73eb93d371f1619ea616d2d710114ffa568db0d09d6b2b3971eee",
+   "size": 22020,
    "class": "src"
   },
   {
@@ -2368,8 +2368,8 @@
   },
   {
    "path": "src/game/strings.ts",
-   "sha256": "72d294773ddeb62afaa19880129459f198f49486d90b708bebd7f9d7d14d9965",
-   "size": 49602,
+   "sha256": "45c42cc815d0b2ee11211969c73dd022b0fbfd984a6f2c281ab7627394b7fc00",
+   "size": 49599,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "d0730118f29b09387d64eb206395d557061ec1bcad8657af2175b2a9f3b60303",
+   "sha256": "ecc4524f69109ed55eb352fa2b9921198552690392f5d5e8fd1f0deef66183c8",
    "size": 15543,
    "class": "src"
   },

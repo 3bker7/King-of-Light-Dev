@@ -418,14 +418,14 @@ export function BuildDock({
                       </div>
                       <div className="text-xs font-semibold text-[#6F5C43]">
                         {STRINGS.footprint[def.footprint]} ·{' '}
-                        {STRINGS.buildDock.workersNeeded(def.workers)}
+                        {STRINGS.buildDock.workersNeeded(def.workers)} · المستوى {def.unlockLevel} · المستوى {def.unlockLevel}
                       </div>
                     </div>
                   </div>
                   <div className="flex flex-col items-end shrink-0">
                     <div className="flex items-center gap-0.5 text-xs font-extrabold text-[#8A5F12]">
                       <Coins className="w-3.5 h-3.5 text-[#C9962E]" />
-                      <span className="tabular-nums-latin">{buildCost}</span>
+                      <span className="tabular-nums-latin">{buildCost} ذهب</span>
                     </div>
                     {/* V3.2818: moved price names its base (lamp
                         post has no materials; basket index moves
@@ -569,13 +569,13 @@ export function BuildDock({
             data-crown-button="true"
             title={STRINGS.inspector.palaceTitle}
             aria-label={STRINGS.inspector.palaceTitle} data-tutorial-target="panel:palace"
-            className={`min-h-11 relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
+            className={`min-h-11 relative w-11 h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
               kingdomOpen
                 ? 'bg-[#C9962E] border-[#F2CA6B] text-[#2B2118] shadow-md'
                 : 'bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]'
             }`}
           >
-            <Crown className="w-5 h-5" />
+            <Crown className="w-4 h-4" /><span className="text-xs font-black leading-none">القصر</span>
             {pendingLandRequests > 0 && (
               <span className="absolute -top-1 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-[#C9962E] text-[#2B2118] border border-[#FBF3DF] text-xs font-extrabold flex items-center justify-center tabular-nums-latin">
                 {pendingLandRequests}
@@ -586,8 +586,8 @@ export function BuildDock({
           <div className="w-7 h-px bg-[#1E5E55]" />
 
           <button type="button" onClick={() => setSearchOpen((v) => !v)} aria-expanded={searchOpen} aria-controls="search-panel" title="بحث في كل شيء" aria-label="بحث في كل شيء" data-tutorial-target="panel:search-place"
-            className="min-h-11 w-11 h-11 rounded-xl flex items-center justify-center border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
-            <Search className="w-5 h-5" />
+            className="min-h-11 w-11 h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 border bg-[#14524A] border-[#1F6A60] text-[#F2CA6B] hover:bg-[#1B685E]">
+            <Search className="w-4 h-4" /><span className="text-xs font-black leading-none">بحث</span>
           </button>
           {/* 5 Build Category Icons */}
           {CATEGORY_ORDER.map((cat) => {
@@ -612,7 +612,7 @@ export function BuildDock({
                     ? `${STRINGS.categories[cat]} — ${STRINGS.buildDock.level2LockedCat}`
                     : STRINGS.categories[cat]
                 }
-                className={`min-h-11 relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors border ${
+                className={`min-h-11 relative w-11 h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors border ${
                   isOpen
                     ? 'bg-[#FBF3DF] border-[#C9962E] text-[#14524A] shadow-md'
                     : locked
@@ -620,7 +620,7 @@ export function BuildDock({
                       : 'bg-[#14524A] border-[#1E6259] text-[#FBF3DF] hover:bg-[#1C6A60]'
                 }`}
               >
-                <CategoryIcon category={cat} className="w-5 h-5" />
+                <CategoryIcon category={cat} className="w-4 h-4" /><span className="text-xs font-black leading-none">{STRINGS.categories[cat].split(' ')[0]}</span>
                 {locked && (
                   <Lock className="w-2.5 h-2.5 absolute bottom-1 left-1 text-[#C9962E]" />
                 )}

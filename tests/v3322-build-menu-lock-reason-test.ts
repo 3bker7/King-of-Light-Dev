@@ -40,15 +40,15 @@ ok(mines.total === 8 && mines.unlocked === 0 && mines.locked === 8
   `mines level1 all locked (${mines.unlocked}/${mines.locked}/${mines.totalAll})`);
 ok(mines.linesAr.some((l) => l.includes('المقفل ظاهر مش مخفي')),
   'locked visible declared');
-ok(mines.linesAr.some((l) => l.includes('سبب واحد بالأولوية')),
+ok(mines.linesAr.some((l) => l.includes('سبب الرفض واحد')),
   'one reason priority declared');
 ok(mines.linesAr.some((l) => l.includes('اختيار المبنى ما بيخصمش')),
   'selection spends nothing declared');
 ok(mines.linesAr.some((l) => l.includes('قصر الشعب')
-  && l.includes('الاستصناع')), 'placement funding order declared');
+  && l.includes('بنك الشعب')), 'placement funding order declared');
 ok(mines.linesAr.some((l) => l.includes('في المستوى 1 الخامات مش شرط')),
   'level1 materials waived declared');
-ok(mines.linesAr.some((l) => l.includes('مش ضمان وضع')),
+ok(mines.linesAr.some((l) => l.includes('لا تضمن مكانًا')),
   'menu readiness not placement guarantee declared');
 ok(mines.linesAr.some((l) => l.includes('احتياج تشغيل مش شرط بناء')),
   'workers operating need declared');

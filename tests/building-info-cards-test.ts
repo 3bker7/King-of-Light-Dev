@@ -136,7 +136,7 @@ for (const id of expectedBuildable) {
     ].filter(Boolean);
     check(
       `${id}: chain inputs == recipe`,
-      eq(info.inputs, expectedInputs),
+      eq(info.inputs.map(({resource,amount})=>({resource,amount})), expectedInputs),
       `card ${JSON.stringify(info.inputs)} vs recipe ${JSON.stringify(expectedInputs)}`,
     );
   } else if (def.outputResource) {

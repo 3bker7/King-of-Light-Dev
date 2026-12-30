@@ -63,6 +63,7 @@ export interface BuildingWageContext {
 export interface BuildingFlowItem {
   resource: ResourceKey | ChainResourceKey;
   amount: number;
+  alternative?: boolean;
 }
 
 export interface BuildingInfo {
@@ -371,7 +372,7 @@ export function getBuildingInfo(
       inputs.push({ resource: recipe.inputResource, amount: recipe.inputAmount });
     }
     if (recipe.altInputResource) {
-      inputs.push({ resource: recipe.altInputResource, amount: recipe.altInputAmount ?? 0 });
+      inputs.push({ resource: recipe.altInputResource, amount: recipe.altInputAmount ?? 0, alternative: true });
     }
     for (const w of recipe.warehouseInputs ?? []) {
       inputs.push({ resource: w.resource, amount: w.amount });
