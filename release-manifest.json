@@ -1,6 +1,6 @@
 {
- "version": "V3.3313",
- "digest": "6793b84052c8b3dc80a64f013e7d728ed5a423e85116af8ea0261be98d24fae0",
+ "version": "V3.3314",
+ "digest": "af2a8f2ce626e244fede1555e8917884b78ba8ac1243d99707fb447e1911f133",
  "files": [
   {
    "path": "index.html",
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "4ddb51f414928e766a2e587d7f67bfb65541a9229f1c399b4ec4f8e76bd8cdc8",
+   "sha256": "a218a8abd11119c7222a0a7fb2d22e47919ea461201c887032196d155677c484",
    "size": 15543,
    "class": "src"
   },
@@ -2658,6 +2658,12 @@
    "path": "src/ui/phoneMenuTextLegibilityGuard.ts",
    "sha256": "2dfe74e9628ebfdf22381d6bbe49381db862c90138759a31cbf7de412242a765",
    "size": 11696,
+   "class": "src"
+  },
+  {
+   "path": "src/ui/visitorCitizenPresenceGuard.ts",
+   "sha256": "2f7b412e1237c85b5252337e4717262cb2326b2dca84206a15643aece66d8031",
+   "size": 11517,
    "class": "src"
   },
   {
