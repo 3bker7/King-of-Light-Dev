@@ -190,3 +190,5 @@
 - V3.3192 owner night hemi ground warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3193 datesDecision ذكاء مواطنين مدمج.
 - V3.3194 sample o: offline-determinism curated green; objective-display named unlisted not promoted. Batch V3.3190-V3.3197: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3196 teaDecision ذكاء مواطنين مدمج. Batch V3.3190-V3.3197: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
