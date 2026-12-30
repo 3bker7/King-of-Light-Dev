@@ -2900,6 +2900,7 @@ export const CURATED = [
   'tests/v33352-farm-conversation-cooldown990-test.ts',
   'tests/v33353-garnet-decision-test.ts',
   'tests/v33354-owner-bottom-homes-small6-test.ts',
+  'tests/v33355-registry-owner1216-deeper6-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
