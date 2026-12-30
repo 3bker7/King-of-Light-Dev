@@ -1138,7 +1138,7 @@ export function createPriceTagTexture(
   // symbol and price only, readable straight on the land.
   // Drawn gold coin beside the price
   ctx.beginPath();
-  ctx.arc(64, 40, 24, 0, Math.PI * 2); // owner 12:16: gold symbol bigger and clear
+  ctx.arc(64, 40, 27, 0, Math.PI * 2); // owner 12:16 deeper7: gold symbol bigger and clear
   ctx.fillStyle = affordable ? '#E6B64B' : '#B89C68';
   ctx.fill();
   ctx.lineWidth = 3;
@@ -1152,7 +1152,7 @@ export function createPriceTagTexture(
   ctx.stroke();
 
   // Price only, big and clear, dark outline so it reads on sand.
-  ctx.font = '800 44px Cairo, sans-serif'; // owner 12:16: price suitable clear font
+  ctx.font = '800 48px Cairo, sans-serif'; // owner 12:16 deeper7: price suitable clear font
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 6;
