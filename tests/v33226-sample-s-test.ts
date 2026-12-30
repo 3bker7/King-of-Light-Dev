@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3226', Number(GAME_VERSION.replace('V3.',''))>=3226, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33226-sample-s-test.ts'"));
+const runner=readFileSync('scripts/run-tests.mjs','utf8');
+ok('schedules curated', runner.includes("'tests/schedules-test.ts'"));
+ok('signal tower unlisted named not promoted', !runner.includes("'tests/signal-tower-test.ts'"));
+ok('smart shopping unlisted named not promoted', !runner.includes("'tests/smart-shopping-test.ts'"));
+ok('sticky headers unlisted named not promoted', !runner.includes("'tests/sticky-panel-headers-test.ts'"));
+ok('storage distribution unlisted named not promoted', !runner.includes("'tests/storage-distribution-test.ts'"));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
