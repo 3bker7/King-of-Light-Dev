@@ -639,7 +639,7 @@ export function SettingsModal({
               {view.link ? (
                 <div className="flex items-center gap-2 rounded-xl bg-[#14524A] text-white text-xs font-extrabold px-3 py-2">
                   <span className="shrink-0">رابط دعوتك:</span>
-                  <span className="truncate tabular-nums-latin" dir="ltr">{view.link}</span>
+                  <span className="line-clamp-2 break-all tabular-nums-latin" dir="ltr">{view.link}</span>
                   <button type="button" onClick={() => void copyReferralLink(view.link!)} className="min-h-11 ms-auto shrink-0 px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25">{idCopied ? 'تم النسخ' : 'نسخ الرابط'}</button>
                 </div>
               ) : (

@@ -6,7 +6,7 @@ ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'t
 const hud=readFileSync('src/components/PalaceOfficesOverlay.tsx','utf8');
 const sky=readFileSync('src/world3d/skyCycle.ts','utf8');
 ok('departure name wraps two lines', hud.includes('line-clamp-2 break-words">\n                                {rec.name}'));
-ok('night hemi ground warm lifted readable', sky.includes('const NIGHT_HEMI_GROUND_HEX = 0xcaa66f;'));
+ok('night hemi ground warm lifted readable', sky.includes('const NIGHT_HEMI_GROUND_HEX = 0xceb373;'));
 ok('noon fog unchanged', sky.includes('const NOON_FOG_HEX = 0xe8d9b0;'));
 ok('night fog warm kept', sky.includes('const NIGHT_FOG_HEX = 0x6a6150;'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
