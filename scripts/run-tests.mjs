@@ -2796,6 +2796,7 @@ export const CURATED = [
   'tests/v33248-night-moon-warm-lift2-test.ts',
   'tests/v33249-gold-decision-test.ts',
   'tests/v33250-sample-v-test.ts',
+  'tests/v33251-registry-3250-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',

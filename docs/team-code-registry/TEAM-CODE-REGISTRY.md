@@ -240,3 +240,9 @@
 - V3.3242 sample u: unit-calibration/update-guard curated green; ux-element9 named unlisted not promoted. Batch V3.3238-V3.3245: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3244 silverDecision ذكاء مواطنين مدمج. Batch V3.3238-V3.3245: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3246 farm remeasure after 600s cooldown moving 48.7 statue 18.1 overlap 5.0 frame 1.278 named 41/2; conversation cooldown 630s.
+- V3.3247 owner HUD citizen registry name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3248 owner night moon warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3249 goldDecision ذكاء مواطنين مدمج.
+- V3.3250 sample v: visibility/village-capacity curated green; v12-dev named unlisted not promoted. Batch V3.3246-V3.3253: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
