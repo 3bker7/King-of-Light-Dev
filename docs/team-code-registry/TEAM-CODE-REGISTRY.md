@@ -208,3 +208,9 @@
 - V3.3210 sample q: no literal q tests; collision/dynamic quality curated green. Batch V3.3206-V3.3213: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3212 woolDecision ذكاء مواطنين مدمج. Batch V3.3206-V3.3213: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3214 farm remeasure after 480s cooldown moving 53.6 statue 16.8 overlap 15.1 frame 1.584 named 42/1; conversation cooldown 510s.
+- V3.3215 owner HUD housing queue name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3216 owner night hemi sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3217 silkDecision ذكاء مواطنين مدمج.
+- V3.3218 sample r: collision-quality curated green; render-diagnostics named unlisted not promoted. Batch V3.3214-V3.3221: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
