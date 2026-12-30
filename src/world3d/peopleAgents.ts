@@ -3082,7 +3082,7 @@ export class PeopleAgentsManager {
       if (dist < 0.12) {
         a.prevMillTarget = a.millTarget; // owner 16:48 anti-loop memory
         a.millTarget = null;
-        a.millTimer = 0.7 + visualRandom() * 1.0; // V3.2518 duty cycle
+        a.millTimer = 2.4 + visualRandom() * 1.4; // owner 16:48: settle at the point, no perpetual loop
         return false;
       }
       const step = Math.min(dist, a.speed * 0.85 * a.paceFactor * dt); // V3.2480
@@ -3121,7 +3121,7 @@ export class PeopleAgentsManager {
     const crowdedEscape = nearest < 1.0 && a.conversationPartnerId === null;
     a.millTimer -= dt;
     if (a.millTimer > 0 && !crowdedEscape) return false;
-    a.millTimer = crowdedEscape ? 0.3 : 0.4 + visualRandom() * 0.8; // V3.2480
+    a.millTimer = crowdedEscape ? 0.3 : 1.2 + visualRandom() * 1.2; // owner 16:48 lag: calmer mill retry
     if (a.state === 'WORKING' && a.workSpot) a.millAnchor = this.workSpotPoint(a, a.workSpotIdx);
     else if (!a.millAnchor) a.millAnchor = { x: a.x, z: a.z };
     const baseAng = deterministicUnit(a.id * 197 + 31) * Math.PI * 2 +
