@@ -2776,6 +2776,7 @@ export const CURATED = [
   'tests/v33228-charcoal-decision-test.ts',
   'tests/v33229-registry-3228-test.ts',
   'tests/v33230-farm-conversation-cooldown570-test.ts',
+  'tests/v33231-hud-visa-history-name-wrap-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
