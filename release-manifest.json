@@ -1,6 +1,6 @@
 {
- "version": "V3.3432",
- "digest": "4f44e5a11b9f3a5af79727a658090c3058440253344a14eccd187bafbe2fd019",
+ "version": "V3.3433",
+ "digest": "7271370e3722ba3e34305ae6a4f0d8cf4dac3d495ee9a156436d5c0574e5a483",
  "files": [
   {
    "path": "index.html",
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "75687d3a4c15a17107327e45bd0fa4e82ad9300a0420d60e7fc6625c30fb34d5",
+   "sha256": "725497fe722020c6550b364659177dba59fcecf0e0c43fa559bd9986559b8230",
    "size": 15543,
    "class": "src"
   },
@@ -2740,7 +2740,7 @@
   },
   {
    "path": "src/world3d/neighbourPeopleWalk.ts",
-   "sha256": "6ba8d9e616cc9f85fbc5551958d27ff85f3b963327cecb3e288b7959838127b2",
+   "sha256": "7c5eb97375539d66d098ecb8d404eed832003ede81d4468e665efe682894699a",
    "size": 16506,
    "class": "src"
   },
