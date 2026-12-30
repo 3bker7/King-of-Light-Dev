@@ -1,0 +1,13 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3315', Number(GAME_VERSION.replace('V3.',''))>=3315, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33315-registry-team-contributions-test.ts'"));
+const reg=readFileSync('docs/team-code-registry/TEAM-CODE-REGISTRY.md','utf8');
+ok('instinct literal merged recorded', reg.includes('Instinct visitorCitizenPresenceGuard literal pure merge V3.3314'));
+ok('instinct sha recorded', reg.includes('2f7b412e1237c85b'));
+ok('instinct wiring hold', reg.includes('wiring/activation HOLD'));
+ok('gemini hold recorded', reg.includes('Gemini CompactPhoneMenu HOLD not merged'));
+ok('gemini duplicate reason', reg.includes('duplicates V3.3295 nested-question and V3.3298 menu/header'));
+ok('no owner closure', reg.includes('none owner-closed'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
