@@ -7,7 +7,7 @@ const tex=readFileSync('src/world3d/textures.ts','utf8');
 const fn=tex.slice(tex.indexOf('createPriceTagTexture'),tex.indexOf('Chain Step 2'));
 ok('no white parchment strip', !fn.includes('rgba(251, 243, 223'));
 ok('no land word with number', !fn.includes('أرض ${price}'));
-ok('gold coin drawn', fn.includes("arc(64, 40, 30")); // healed to V3.3360 clearer coin
-ok('price big clear font', fn.includes("800 52px Cairo")); // healed to V3.3360 clearer price
+ok('gold coin drawn', fn.includes("arc(64, 40, 34")); // healed to V3.3360 clearer coin
+ok('price big clear font', fn.includes("800 58px Cairo")); // healed to V3.3360 clearer price
 ok('price outlined readable on land', fn.includes('strokeText(String(price)'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

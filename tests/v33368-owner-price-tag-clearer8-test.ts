@@ -4,7 +4,7 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3368', Number(GAME_VERSION.replace('V3.',''))>=3368, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33368-owner-price-tag-clearer8-test.ts'"));
 const t=readFileSync('src/world3d/textures.ts','utf8');
-ok('gold coin bigger clear', t.includes('ctx.arc(64, 40, 30, 0, Math.PI * 2);'));
-ok('price font bigger clear', t.includes("ctx.font = '800 52px Cairo, sans-serif';"));
+ok('gold coin bigger clear', t.includes('ctx.arc(64, 40, 34, 0, Math.PI * 2);'));
+ok('price font bigger clear', t.includes("ctx.font = '800 58px Cairo, sans-serif';"));
 ok('no white strip law kept', t.includes('no white strip on purchasable land'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
