@@ -2964,7 +2964,7 @@ export function Inspector({
             <div className="flex items-center gap-1.5 text-[#2B2118]">
               <MapPin className="w-4 h-4 text-[#14524A]" />
               <h3 className="text-sm font-extrabold">
-                {STRINGS.inspector.cubeTitle(selectedCube.row, selectedCube.col)}
+                {landDisplayNameAr(selectedCube)}
               </h3>
             </div>
             <button

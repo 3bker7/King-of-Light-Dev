@@ -57,6 +57,7 @@ import {
   stepsObjectCountAr,
 } from '../game/countNounAr';
 import { STRINGS } from '../game/strings';
+import { landDisplayNameAr } from '../game/landName';
 import { formatGoldAmountAr, formatSilverAr, treasuryExactGold } from '../game/silver';
 import type { Cube, GameState, TradedResourceKey } from '../game/types';
 
@@ -406,7 +407,7 @@ export function BankOverlay({
                           key={cid}
                           className="px-2 py-0.5 rounded-md bg-[#EAE0C5] text-xs font-bold text-[#2B2118] tabular-nums-latin"
                         >
-                          {cube ? STRINGS.inspector.cubeTitle(cube.row, cube.col) : 'أرض'} (بعد {stepsObjectCountAr(dist)} عن القصر)
+                          {cube ? landDisplayNameAr(cube) : 'أرض'} (بعد {stepsObjectCountAr(dist)} عن القصر)
                         </span>
                       );
                     })}
@@ -537,7 +538,7 @@ export function BankOverlay({
                                 : 'bg-[#F5ECD4] hover:bg-[#ECDDB8] border border-[#DFC996] text-[#2B2118]'
                             }`}
                           >
-                            <span>{isSelected ? '✓ ' : ''}{STRINGS.inspector.cubeTitle(c.row, c.col)}</span>
+                            <span>{isSelected ? '✓ ' : ''}{landDisplayNameAr(c)}</span>
                             <span className="tabular-nums-latin font-black">
                               {price} ذهب
                             </span>

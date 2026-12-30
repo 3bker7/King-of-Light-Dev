@@ -1,6 +1,6 @@
 {
- "version": "V3.3306",
- "digest": "62b101fead81f1b6de48fc11c9e6bd0161e929b8b4ffc439ff5d0c596540ecc8",
+ "version": "V3.3307",
+ "digest": "a7ab7e2462eadb444898f2fc4ae3b8a08c25c683a54c301caf43685e8b26c2f5",
  "files": [
   {
    "path": "index.html",
@@ -970,8 +970,8 @@
   },
   {
    "path": "src/components/BankOverlay.tsx",
-   "sha256": "ff32d4299c72ff5e57575ecaef9737ef74d6d469ce8825f324c8dc9ce81dfde6",
-   "size": 43265,
+   "sha256": "5afd2399638c334bb60fab4ce2a09cbdc919267b177029b5f7bfd1f5fe57b234",
+   "size": 43274,
    "class": "src"
   },
   {
@@ -1054,8 +1054,8 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "40cb9cf9f429b18db767a1c04eea71879a4b6bd42d10b7d99cfe85475f3803fb",
-   "size": 166661,
+   "sha256": "2672c62827b9e0a5119592b9b2f29e9c4fadf6e55db07df1b8148c263cfaaac8",
+   "size": 166629,
    "class": "src"
   },
   {
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "734e441e26d6f22db45d98b5f6f1883809796f4a75caa27886357825f3f2cecc",
+   "sha256": "39fdc5d60d3ba78e74b751226442b6a7553e87dedccb0967ba0e10e1681d2095",
    "size": 15543,
    "class": "src"
   },

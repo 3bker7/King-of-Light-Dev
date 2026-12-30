@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3307', Number(GAME_VERSION.replace('V3.',''))>=3307, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33307-owner-land-name-surfaces-test.ts'"));
+const bank=readFileSync('src/components/BankOverlay.tsx','utf8');
+const insp=readFileSync('src/components/Inspector.tsx','utf8');
+ok('bank no cubeTitle land number', !bank.includes('STRINGS.inspector.cubeTitle'));
+ok('bank uses real land name', (bank.match(/landDisplayNameAr\(/g)||[]).length>=2);
+ok('inspector title real land name', insp.includes('{landDisplayNameAr(selectedCube)}'));
+ok('inspector no cubeTitle', !insp.includes('STRINGS.inspector.cubeTitle'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
