@@ -2922,6 +2922,7 @@ export const CURATED = [
   'tests/v33374-owner-nested-question-deeper9-test.ts',
   'tests/v33375-owner-bridge-land-name-deeper9-test.ts',
   'tests/v33376-owner-price-tag-clearer9-test.ts',
+  'tests/v33377-owner-map-calm-deeper9-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
