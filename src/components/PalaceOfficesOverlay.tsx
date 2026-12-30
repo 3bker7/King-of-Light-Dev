@@ -1045,7 +1045,7 @@ export function PalaceOfficesOverlay({
                             <div className="font-extrabold text-[#2B2118] line-clamp-2 break-words">
                               {STRINGS.themes[ad.themeId].name}
                             </div>
-                            <div className="text-xs font-bold text-[#6F5C43] truncate">
+                            <div className="text-xs font-bold text-[#6F5C43] line-clamp-2 break-words">
                               المالك: {owner?.name ?? 'مواطن'} · الأجر:{' '}
                               <span className="tabular-nums-latin text-[#8A5F12]">
                                 {ad.wage} ذهب
