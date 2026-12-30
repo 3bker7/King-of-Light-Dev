@@ -40,6 +40,7 @@ import {
 } from '../game/constants';
 import { ageYears, LAND_REJECTION_REASONS } from '../game/citizens';
 import { orderedSlotThemes } from '../game/searchFocus';
+import { landDisplayNameAr } from '../game/landName';
 import { getBankCubeAskPrice, getCollateralCubeValue } from '../game/bank';
 import { averageCitizenWealthGold, formatGoldAmountAr, treasuryExactGold } from '../game/silver';
 import { purseExactGold } from '../game/investmentFinance';
@@ -1643,7 +1644,7 @@ export function Inspector({
         {/* V3.404: before paying, say plainly buildable or resource
             only, with coordinates row,column like every refusal. */}
         <p className="text-xs font-extrabold text-[#8A5F12] whitespace-pre-line">
-          أرض ({cube.row + 1}،{cube.col + 1}) — {landFunding.buildableAr}
+          {landDisplayNameAr(cube, cube.privateOwnerId != null ? state.citizens.find((c) => c.id === cube.privateOwnerId)?.name?.split(' ').slice(-1)[0] : null)} — {landFunding.buildableAr}
         </p>
         {cube.isRocky && (
           <div className="flex items-center gap-1.5 p-2 rounded-lg bg-[#EFE4CC] border border-[#D4C29A] text-xs font-extrabold text-[#4F3F2B]">

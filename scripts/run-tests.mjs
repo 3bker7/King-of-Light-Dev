@@ -2845,6 +2845,7 @@ export const CURATED = [
   'tests/v33296-instinct-legibility-merge-test.ts',
   'tests/v33297-registry-owner1216-team-test.ts',
   'tests/v33298-owner-menu-header-small-test.ts',
+  'tests/v33299-owner-land-real-name-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',

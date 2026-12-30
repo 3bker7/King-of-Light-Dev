@@ -1,6 +1,6 @@
 {
- "version": "V3.3298",
- "digest": "f82b5b51ad8e147a132b8a8a3753b0914e5ecd04d78cc0a494b4501d49fb6112",
+ "version": "V3.3299",
+ "digest": "c5b218c5fc1517cb8fb427550f02c735863a7863db8b402b7bc4af0f6cd11bd1",
  "files": [
   {
    "path": "index.html",
@@ -1054,8 +1054,8 @@
   },
   {
    "path": "src/components/Inspector.tsx",
-   "sha256": "96dee675e519f1336768b8da382eaa9c909e1fcb926c2958c74a37e2123f1f37",
-   "size": 166495,
+   "sha256": "40cb9cf9f429b18db767a1c04eea71879a4b6bd42d10b7d99cfe85475f3803fb",
+   "size": 166661,
    "class": "src"
   },
   {
@@ -1773,6 +1773,12 @@
    "class": "src"
   },
   {
+   "path": "src/game/landName.ts",
+   "sha256": "6dcacc36fb7d473845459b46b89d2044061df8aec668666a242f2136f3b04a16",
+   "size": 1106,
+   "class": "src"
+  },
+  {
    "path": "src/game/landView.ts",
    "sha256": "8e7173c75b6b7448465f9badf09073f7b47252f1d852c6c9c1f786233caf3a8d",
    "size": 13119,
@@ -2440,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "6f365403c763cf99fd85ea4c20763b7bb84e3e414c1ac846094ccf389e08ce43",
+   "sha256": "1b894eeb32c6c61ed86a3def336639c299d2460d614d3e2ba26d250b9eb0cfb1",
    "size": 15543,
    "class": "src"
   },

@@ -1,0 +1,17 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3299', Number(GAME_VERSION.replace('V3.',''))>=3299, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33299-owner-land-real-name-test.ts'"));
+import { landDisplayNameAr } from '../src/game/landName';
+const base={themeId:null,secondThemeId:null,owner:'neutral',naturalFeature:null} as any;
+ok('bakery land named by use', landDisplayNameAr({...base,themeId:'bakery'})==='أرض مخبز', landDisplayNameAr({...base,themeId:'bakery'}));
+ok('palace land is king land', landDisplayNameAr({...base,themeId:'palace'})==='أرض الملك');
+ok('house named by real family', landDisplayNameAr({...base,themeId:'house'},'محمود')==='بيت عائلة محمود');
+ok('house without data not invented', landDisplayNameAr({...base,themeId:'house'})==='بيت سكني');
+ok('empty owned plain', landDisplayNameAr({...base,owner:'player'})==='أرض خالية');
+ok('neutral plain', landDisplayNameAr(base)==='أرض للشراء');
+const insp=readFileSync('src/components/Inspector.tsx','utf8');
+ok('inspector no land coordinates label', !insp.includes('أرض ({cube.row + 1}'));
+ok('inspector uses real land name', insp.includes('landDisplayNameAr(cube'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
