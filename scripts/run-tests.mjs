@@ -2947,6 +2947,7 @@ export const CURATED = [
   'tests/v33399-farm-conversation-cooldown1020-test.ts',
   'tests/v33400-jasper-decision-test.ts',
   'tests/v33401-owner-neighbour-space12-test.ts',
+  'tests/v33402-owner-menu-smaller-deeper11-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
