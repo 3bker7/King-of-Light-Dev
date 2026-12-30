@@ -280,3 +280,8 @@
 
 - V3.3283 onyxDecision citizen AI integrated.
 - V3.3284 owner HUD modal email wraps two lines; night moon warm lifted readable, noon unchanged. No owner closure without Ahmed phone. Batch V3.3278-V3.3285: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) - no owner closure without Ahmed phone proof.
+
+- V3.3286 farm remeasure after 750s cooldown moving 49.4 statue 18.9 overlap 15.1 frame 1.247 named 41/2; conversation cooldown 780s. Thresholds moving>=53 statue<=5 not met; no improvement claimed.
+- V3.3287 owner HUD modal link wraps two lines; night hemi ground warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3288 opalDecision citizen AI integrated.
+- V3.3289 sample a2: action-animation named unlisted failing not promoted; advisor-food-days curated named failing (2 checks) not healed here. Batch V3.3286-V3.3293: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) - no owner closure without Ahmed phone proof.

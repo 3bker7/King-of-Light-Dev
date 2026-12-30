@@ -2835,6 +2835,7 @@ export const CURATED = [
   'tests/v33287-hud-night-link-ground-test.ts',
   'tests/v33288-opal-decision-test.ts',
   'tests/v33289-sample-a2-test.ts',
+  'tests/v33290-registry-3289-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
