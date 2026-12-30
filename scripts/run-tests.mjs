@@ -2938,6 +2938,7 @@ export const CURATED = [
   'tests/v33390-owner-header-colour-deeper-test.ts',
   'tests/v33391-peridot-decision-test.ts',
   'tests/v33392-owner-neighbour-space11-test.ts',
+  'tests/v33393-owner-map-calm-deeper11-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
