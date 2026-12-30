@@ -269,3 +269,6 @@
 - V3.3271 owner HUD advisor step wraps two lines; night sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3272 amberDecision ذكاء مواطنين مدمج.
 - V3.3273 sample y: yellow alert/mosque named unlisted not promoted; prior sample-y promote curated green. Batch V3.3270-V3.3277: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3275 ivoryDecision ذكاء مواطنين مدمج.
+- V3.3276 owner HUD prayer attendance wraps two lines; night fog warm lifted readable, noon unchanged. No owner closure without Ahmed phone. Batch V3.3270-V3.3277: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
