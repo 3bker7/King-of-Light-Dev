@@ -931,3 +931,17 @@ export function cottonDecision(
   const top = scoreActions(citizen, places)[0];
   return top && top.score > 0 ? top : null;
 }
+
+/** Wool: real safety urgency (>=0.5) in a rested citizen
+ *  seeks a feasible affordable woolworks; critical needs
+ *  and exhaustion come first, no invented money. Deterministic. */
+export function woolDecision(
+  citizen: CitizenState, places: readonly OfferedAction[],
+): ScoredAction | null {
+  if (clamp01(citizen.needs.hunger ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.thirst ?? 0) >= 0.8 ||
+      clamp01(citizen.needs.energy ?? 0) >= 0.8) return null;
+  if (clamp01(citizen.needs.safety ?? 0) < 0.5) return null;
+  const top = scoreActions(citizen, places)[0];
+  return top && top.score > 0 ? top : null;
+}
