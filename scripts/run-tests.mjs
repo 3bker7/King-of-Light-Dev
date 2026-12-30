@@ -2800,6 +2800,7 @@ export const CURATED = [
   'tests/v33252-gem-decision-test.ts',
   'tests/v33253-registry-3252-test.ts',
   'tests/v33254-farm-conversation-cooldown660-test.ts',
+  'tests/v33255-hud-deceased-name-wrap-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
