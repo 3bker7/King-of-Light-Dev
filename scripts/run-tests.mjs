@@ -2888,6 +2888,7 @@ export const CURATED = [
   'tests/v33340-owner-menu-header-deeper5-test.ts',
   'tests/v33341-owner-land-name-toasts5-test.ts',
   'tests/v33342-owner-map-calm-deeper5-test.ts',
+  'tests/v33343-owner-neighbour-space5-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
