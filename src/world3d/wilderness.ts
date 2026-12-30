@@ -28,7 +28,7 @@ export function generateWorldBeautyPlacements(): WorldBeautyPlacement[] {
   const out: WorldBeautyPlacement[] = [];
   const tints: Record<WorldBeautyKind, THREE.Color[]> = {
     grove: [0x5d7f45, 0x6b8a4e, 0x52753f].map((h) => new THREE.Color(h)),
-    flowers: [0xd9a7b8, 0xe3c878, 0xb7c48a, 0xc9a3d9].map((h) => new THREE.Color(h)),
+    flowers: [0xe3c878, 0xd8b878, 0xb7c48a, 0xcbb27a].map((h) => new THREE.Color(h)), // owner 12:16 map identity: warm desert/plains tones, no random pink/purple blotches
     spire: [0xa99b83, 0x9a9182, 0xb5a58c].map((h) => new THREE.Color(h)),
     oasis: [0x4f7f46, 0x5d8a4e].map((h) => new THREE.Color(h)),
     scrub: [0x7c7444, 0x8d7b4a, 0x6b6a3c].map((h) => new THREE.Color(h)),
@@ -40,7 +40,7 @@ export function generateWorldBeautyPlacements(): WorldBeautyPlacement[] {
       const dist = Math.hypot(x - 45, z - 45);
       if (dist < 78 || dist > 560) continue;
       const roll = hash2D(gx * 7 + 3, gz * 11 + 5);
-      if (roll > 0.66) continue;
+      if (roll > 0.5) continue; // owner 12:16: calmer world, less random scatter
       const w = getLandformWeightsAt(x, z);
       let kind: WorldBeautyKind;
       if (w.plain >= w.plateau && w.plain >= w.desert)
