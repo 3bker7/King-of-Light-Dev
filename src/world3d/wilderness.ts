@@ -40,7 +40,7 @@ export function generateWorldBeautyPlacements(): WorldBeautyPlacement[] {
       const dist = Math.hypot(x - 45, z - 45);
       if (dist < 78 || dist > 560) continue;
       const roll = hash2D(gx * 7 + 3, gz * 11 + 5);
-      if (roll > 0.08) continue; // owner 12:16 deeper11: calmer world, less random scatter, biome identity leads
+      if (roll > 0.07) continue; // owner 12:16 deeper12: calmer world, less random scatter, biome identity leads
       const w = getLandformWeightsAt(x, z);
       let kind: WorldBeautyKind;
       if (w.plain >= w.plateau && w.plain >= w.desert)
