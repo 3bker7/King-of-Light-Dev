@@ -1,0 +1,13 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3317', Number(GAME_VERSION.replace('V3.',''))>=3317, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33317-owner-land-name-surfaces2-test.ts'"));
+const shares=readFileSync('src/components/SharesPanel.tsx','utf8');
+const search=readFileSync('src/game/globalSearch.ts','utf8');
+ok('shares no cubeTitle land number', !shares.includes('cubeTitle'));
+ok('shares uses real land name', shares.includes('return landDisplayNameAr(cube);'));
+ok('search no land row column label', !search.includes('labelAr: label') || !search.includes('const label = `أرض (صف'));
+ok('search land real name', search.includes('landDisplayNameAr({'));
+ok('search existing no coords face', search.includes('const label = `${name} موجود`;'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

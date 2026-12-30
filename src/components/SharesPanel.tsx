@@ -17,7 +17,7 @@ import { useMemo, useState } from 'react';
 import { CHAIN_INTRO_CARDS } from '../game/chains';
 import { cubeHasResidenceRight, INHERITANCE_ADULT_AGE, shareOfferNoBuyerLineAr } from '../game/assetShares';
 import { ageYears } from '../game/citizens';
-import { STRINGS } from '../game/strings';
+import { landDisplayNameAr } from '../game/landName';
 import type { GameState } from '../game/types';
 
 interface SharesPanelProps {
@@ -122,9 +122,8 @@ export function SharesPanel({
   const assetLabel = (cubeId: number): string => {
     const cube = cubeById.get(cubeId);
     if (!cube) return 'أرض غير معروفة';
-    const theme = cube.themeId ?? cube.secondThemeId;
-    const themeName = theme ? (STRINGS.themes[theme]?.name ?? 'مبنى') : 'أرض';
-    return `${themeName} — ${STRINGS.inspector.cubeTitle(cube.row, cube.col)}`;
+    // owner 12:16: land named by its real use/owner, never land+number.
+    return landDisplayNameAr(cube);
   };
   const purseSilver = (id: number): number => {
     const c = citizenById.get(id);

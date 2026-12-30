@@ -2,6 +2,7 @@
 // appear at once, one press opens the result's place.
 import { MATERIAL_PRODUCER_THEME, THEMES } from './constants';
 import { STRINGS } from './strings';
+import { landDisplayNameAr } from './landName';
 import type { PalaceOfficeTab, ThemeCategory, ThemeId, TradedResourceKey } from './types';
 import { BRIDGE_DEFS, type Bridge, type BridgeKind } from './bridges';
 import { citizensCountAr, citizensObjectCountAr } from './countNounAr';
@@ -288,12 +289,12 @@ export function searchEverything(query: string, limit = 12, ctx?: SearchContext)
     for (const themeId of new Set([cube.themeId, cube.secondThemeId])) {
       if (!themeId || !(themeId in THEMES)) continue;
       const name = STRINGS.themes[themeId as ThemeId]?.name ?? themeId;
-      const label = `${name} موجود (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
+      const label = `${name} موجود`; // owner 12:16: no land+number on the face
       add({ kind: 'existingBuilding', cubeId: cube.id, themeId: themeId as ThemeId,
         labelAr: label, hintAr: 'مبنى موجود — يوديك لمكانه' },
         `${label} ${name} موجود مبنى ${themeId.replace(/_/g, ' ')} ${THEME_SEARCH_ALIASES[themeId] ?? ''}`, 0);
     }
-    const label = `أرض (صف ${cube.row + 1}، عمود ${cube.col + 1})`;
+    const label = landDisplayNameAr({ themeId: cube.themeId as ThemeId | null, secondThemeId: (cube.secondThemeId ?? null) as ThemeId | null, owner: cube.owner as never, naturalFeature: null }); // owner 12:16: real land name
     // V3.587: both slots — a second-slot building/sea/forest is
     // not empty land (the land panel reads both since V3.586).
     add({ kind: 'land', cubeId: cube.id, labelAr: label, hintAr: (cube.themeId || cube.secondThemeId) ? 'أرضك — عليها مبنى' : 'أرضك الفاضية' },
