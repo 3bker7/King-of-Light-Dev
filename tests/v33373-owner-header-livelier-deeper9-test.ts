@@ -4,6 +4,6 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3373', Number(GAME_VERSION.replace('V3.',''))>=3373, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33373-owner-header-livelier-deeper9-test.ts'"));
 const top=readFileSync('src/components/TopBar.tsx','utf8');
-ok('header brighter lively gradient', top.includes('bg-gradient-to-l from-[#14524A] via-[#4FE8C0] to-[#0E3A34]'));
+ok('header brighter lively gradient', top.includes('bg-gradient-to-l from-[#0E3A34] via-[#1E7A66] to-[#14524A]'));
 ok('header gold edge kept', top.includes('border-b-2 border-[#C9962E]/70'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
