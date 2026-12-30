@@ -216,3 +216,9 @@
 - V3.3218 sample r: collision-quality curated green; render-diagnostics named unlisted not promoted. Batch V3.3214-V3.3221: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3220 linenDecision ذكاء مواطنين مدمج. Batch V3.3214-V3.3221: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3222 farm remeasure after 510s cooldown moving 49.6 statue 17.3 overlap 28.3 frame 1.258 named 41/2; conversation cooldown 540s.
+- V3.3223 owner HUD visa applicant name wraps two lines not truncated. No owner closure without Ahmed phone.
+- V3.3224 owner night hemi ground warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3225 timberDecision ذكاء مواطنين مدمج.
+- V3.3226 sample s: schedules curated green; signal-tower, smart-shopping, sticky-panel-headers, storage-distribution named unlisted not promoted. Batch V3.3222-V3.3229: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
