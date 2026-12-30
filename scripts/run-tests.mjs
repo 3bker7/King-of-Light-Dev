@@ -2831,6 +2831,7 @@ export const CURATED = [
   'tests/v33283-onyx-decision-test.ts',
   'tests/v33284-hud-night-modal-moon-test.ts',
   'tests/v33285-registry-3284-test.ts',
+  'tests/v33286-farm-conversation-cooldown780-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
