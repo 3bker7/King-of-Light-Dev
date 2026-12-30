@@ -2823,6 +2823,7 @@ export const CURATED = [
   'tests/v33275-ivory-decision-test.ts',
   'tests/v33276-hud-night-prayer-fog-test.ts',
   'tests/v33277-registry-3276-test.ts',
+  'tests/v33278-farm-conversation-cooldown750-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
