@@ -2913,6 +2913,7 @@ export const CURATED = [
   'tests/v33365-owner-land-name-skipped8-test.ts',
   'tests/v33366-owner-map-calm-deeper8-test.ts',
   'tests/v33367-owner-neighbour-space8-test.ts',
+  'tests/v33368-owner-price-tag-clearer8-test.ts',
   'tests/visitor-citizen-presence-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
