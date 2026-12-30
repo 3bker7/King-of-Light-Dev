@@ -939,7 +939,7 @@ export function PalaceOfficesOverlay({
                         key={themeId}
                         className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F7EED8] border border-[#E7D8B4]"
                       >
-                        <span className="font-bold text-[#2B2118] truncate">
+                        <span className="font-bold text-[#2B2118] line-clamp-2 break-words">
                           {STRINGS.themes[themeId].name}
                         </span>
                         <span className="font-extrabold text-[#14524A] tabular-nums-latin">
