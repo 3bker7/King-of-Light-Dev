@@ -76,7 +76,7 @@ const NIGHT_MOON_HEX = 0xefe4ca; // V3.3248 owner night/map: warm moonlight lift
 const NIGHT_HEMI_SKY_HEX = 0xbab8ab; // V3.3256 owner night/map: hemi sky warm lifted readable over desert, never grey-black crush, noon unchanged
 const NIGHT_HEMI_GROUND_HEX = 0xcaa66f; // V3.3266 owner night/map: warm sand bounce lifted readable, owned land never black silhouette, noon unchanged
 const NIGHT_FOG_HEX = 0x655c4c; // V3.3240 owner night/map: warm desert fog lifted readable, never grey-black wash over kingdoms, noon unchanged
-const NIGHT_SKY_HEX = 0x4e483e; // V3.3232 owner night/map: sky horizon warm lifted readable over desert, never black crush, noon unchanged
+const NIGHT_SKY_HEX = 0x544e42; // V3.3271 owner night/map: sky horizon warm lifted readable over desert, never black crush, noon unchanged
 
 function clamp01(v: number): number {
   if (!Number.isFinite(v)) return 0;
