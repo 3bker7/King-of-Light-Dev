@@ -8,5 +8,5 @@ const top=readFileSync('src/components/TopBar.tsx','utf8');
 ok('build sheet capped 15dvh phone', dock.includes('max-h-[13dvh] bg-[#FBF3DF]')); // healed to V3.3372 smaller menus
 ok('search results capped 15dvh', dock.includes('max-h-[13dvh] overflow-y-auto space-y-1'));
 ok('no 18dvh menu wall', !dock.includes('max-h-[18dvh]'));
-ok('header livelier bright gradient', top.includes('bg-gradient-to-l from-[#072622] via-[#125046] to-[#0D3A33]'));
+ok('header livelier bright gradient', top.includes('bg-gradient-to-l from-[#06231F] via-[#10483F] to-[#0B352E]'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
