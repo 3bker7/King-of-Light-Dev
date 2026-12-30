@@ -40,7 +40,7 @@ export function generateWorldBeautyPlacements(): WorldBeautyPlacement[] {
       const dist = Math.hypot(x - 45, z - 45);
       if (dist < 78 || dist > 560) continue;
       const roll = hash2D(gx * 7 + 3, gz * 11 + 5);
-      if (roll > 0.36) continue; // owner 12:16 deeper2: calmer world, less random scatter, biome identity leads
+      if (roll > 0.30) continue; // owner 12:16 deeper3: calmer world, less random scatter, biome identity leads
       const w = getLandformWeightsAt(x, z);
       let kind: WorldBeautyKind;
       if (w.plain >= w.plateau && w.plain >= w.desert)
@@ -340,7 +340,7 @@ export class WildernessProps {
         const x = center.x + jx;
         const z = center.z + jz;
 
-        if (roll < 0.20 && this.rockPlacements.length < 40) { // owner 12:16 deeper2: sparser rocks, world not random clutter
+        if (roll < 0.17 && this.rockPlacements.length < 34) { // owner 12:16 deeper3: sparser rocks, world not random clutter
           this.rockPlacements.push({
             x,
             z,
@@ -349,7 +349,7 @@ export class WildernessProps {
             cellId,
             tint: rockColors[Math.floor(hash2D(row, col) * rockColors.length)],
           });
-        } else if (roll >= 0.20 && roll < 0.40 && this.bushPlacements.length < 36) {
+        } else if (roll >= 0.17 && roll < 0.34 && this.bushPlacements.length < 30) {
           this.bushPlacements.push({
             x,
             z,
