@@ -6657,7 +6657,7 @@ function gameReducerInner(state: GameState, action: GameAction): GameState {
       const updated = {
         ...res.state,
         toasts: appendToasts(res.state.toasts, [
-          createToast(`تم استرداد أرض (${state.cubes[action.cubeId].row + 1}،${state.cubes[action.cubeId].col + 1}) من بنك الشعب بـ${Math.max(0, state.gold - res.state.gold)} ذهب`, 'success', undefined, 'action-success'),
+          createToast(`تم استرداد ${landDisplayNameAr(state.cubes[action.cubeId])} من بنك الشعب بـ${Math.max(0, state.gold - res.state.gold)} ذهب`, 'success', undefined, 'action-success'),
         ]),
         pendingAudioCue: makeCue('trade'),
       };

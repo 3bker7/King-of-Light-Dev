@@ -1,4 +1,5 @@
 import { BASE_BUY_PRICES, THEMES, WAGE_BY_THEME } from './constants';
+import { landDisplayNameAr } from './landName'; // owner 12:16: land named by use/owner, never land+number
 import { derivedBuildCost } from './pricing';
 import {
   computeBusinessSignals,
@@ -1938,7 +1939,7 @@ export function resolveLandRequest(input: {
   const policeRec = createPoliceRecord(
     currentMonth,
     'land_sale',
-    `بيع الأرض (${cube.row + 1}، ${cube.col + 1}) للمواطن ${citizen.name} بمبلغ ${req.price} ذهب`,
+    `بيع ${landDisplayNameAr(cube)} للمواطن ${citizen.name} بمبلغ ${req.price} ذهب`,
     [citizen.id]
   );
 

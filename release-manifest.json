@@ -1,6 +1,6 @@
 {
- "version": "V3.3348",
- "digest": "ff7f8b9954bf1623d4915e74a1e7e319899ad2c87f02922f21e78b1b25d7483e",
+ "version": "V3.3349",
+ "digest": "0f00dcb27c2bfe379a246c55b0e293f6bf629caf842d0dcbba7665c68b6e3895",
  "files": [
   {
    "path": "index.html",
@@ -1612,8 +1612,8 @@
   },
   {
    "path": "src/game/gameState.ts",
-   "sha256": "86df743378e157ede0eaffcfbe7cc6f5d1ab565c5749810818195f0defcb34a4",
-   "size": 354308,
+   "sha256": "4edb4ab20d74906d6e15a0c2a7b9819f54c5a4eb634d43bbba8c598b93c6cdca",
+   "size": 354271,
    "class": "src"
   },
   {
@@ -2152,8 +2152,8 @@
   },
   {
    "path": "src/game/privateLand.ts",
-   "sha256": "d45070e5b2863d2aa030fed91944240883d734a94924eb63ba5bff232eed7789",
-   "size": 87195,
+   "sha256": "c04ac673d9195bb9bdc885c860926c849838067742c8a45093992e4c4e3ce414",
+   "size": 87282,
    "class": "src"
   },
   {
@@ -2446,7 +2446,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "8d8571f2132be0e81acc01ea29ee247fb5aef51659c18d48917bc5d20b855299",
+   "sha256": "392b65bca7ab8ddf50c1227d59910b29c203ed1a5c994e410a4535ab204d197a",
    "size": 15543,
    "class": "src"
   },

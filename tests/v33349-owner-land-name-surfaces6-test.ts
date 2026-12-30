@@ -1,0 +1,12 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3349', Number(GAME_VERSION.replace('V3.',''))>=3349, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33349-owner-land-name-surfaces6-test.ts'"));
+const pl=readFileSync('src/game/privateLand.ts','utf8');
+const gs=readFileSync('src/game/gameState.ts','utf8');
+ok('privateLand imports real land name', pl.includes("import { landDisplayNameAr } from './landName';"));
+ok('land sale record real name', pl.includes('بيع ${landDisplayNameAr(cube)} للمواطن'));
+ok('bank reclaim toast real name', gs.includes('تم استرداد ${landDisplayNameAr(state.cubes[action.cubeId])} من بنك الشعب'));
+ok('no land row col surfaces', !pl.includes('بيع الأرض (${cube.row + 1}') && !gs.includes('تم استرداد أرض (${state.cubes[action.cubeId].row + 1}'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
