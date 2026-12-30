@@ -246,3 +246,5 @@
 - V3.3248 owner night moon warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3249 goldDecision ذكاء مواطنين مدمج.
 - V3.3250 sample v: visibility/village-capacity curated green; v12-dev named unlisted not promoted. Batch V3.3246-V3.3253: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3252 gemDecision ذكاء مواطنين مدمج. Batch V3.3246-V3.3253: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.

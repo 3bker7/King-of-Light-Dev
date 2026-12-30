@@ -1,6 +1,6 @@
 {
- "version": "V3.3252",
- "digest": "0ba9be5c4689efa0ccd4ef02bc6dc978e1d16816c0ace8aed15ff81a5c7b096a",
+ "version": "V3.3253",
+ "digest": "da1e3c2786354ae6d32e9eff6b5dd610702eef85afe273be0846e8fee219bf12",
  "files": [
   {
    "path": "index.html",
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "70099e4bd96de50a8dc837e25d967d3149ad362d29efdb6d69fd4b087dc5be95",
+   "sha256": "bfefc1f6bcd181cd696f779658b305f195d032a2f3220ead5042bc3e8847a763",
    "size": 15543,
    "class": "src"
   },
