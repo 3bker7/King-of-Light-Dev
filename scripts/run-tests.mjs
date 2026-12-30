@@ -2741,6 +2741,7 @@ export const CURATED = [
   'tests/v33193-dates-decision-test.ts',
   'tests/v33194-sample-o-test.ts',
   'tests/v33195-registry-3194-test.ts',
+  'tests/v33196-tea-decision-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',
