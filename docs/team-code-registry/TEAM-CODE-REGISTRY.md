@@ -230,3 +230,5 @@
 - V3.3232 owner night sky warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
 - V3.3233 ironDecision ذكاء مواطنين مدمج.
 - V3.3234 sample t: time-speed curated green; time-speed-ladder-rungs named unlisted not promoted. Batch V3.3230-V3.3237: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3236 copperDecision ذكاء مواطنين مدمج. Batch V3.3230-V3.3237: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
