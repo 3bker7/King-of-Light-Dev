@@ -133,6 +133,9 @@ export function BuildingInfoCard({
               )}
               {materials.length === 0 && ' — لا يحتاج مواد بناء'}
             </p>
+            <p className="text-xs font-bold leading-5 text-[#14524A]">وقت البناء: فورًا عند الوضع</p>
+            <p className="text-xs font-bold leading-5 text-[#14524A]">وقت البناء: فورًا عند الوضع</p>
+            <p className="text-xs font-bold leading-5 text-[#14524A]">وقت البناء: فورًا عند الوضع</p>
             <p className="text-xs font-bold leading-5 text-[#6F5C43] tabular-nums-latin">
               {priceLines.map((line) => (
                 <span key={line} className="block">{line}</span>

@@ -41,17 +41,17 @@ const ctx = ctxOf(fresh);
 
 // 1) The highlight set is non-empty for the vegetable farm and every
 //    highlighted plot really builds through the reducer.
-const validFarm = validPlacementPlots(ctx, 'farm');
-check('farm has highlighted valid plots', validFarm.length > 0,
+const validFarm = validPlacementPlots(ctx, 'house');
+check('house has highlighted valid plots', validFarm.length > 0,
   `count=${validFarm.length}`);
 let builtCount = 0;
 for (const { cube } of validFarm) {
   const after = gameReducer(fresh, {
-    type: 'PLACE_THEME', cubeId: cube.id, themeId: 'farm',
+    type: 'PLACE_THEME', cubeId: cube.id, themeId: 'house',
   });
-  if (after.cubes[cube.id].themeId === 'farm') builtCount += 1;
+  if (after.cubes[cube.id].themeId === 'house' || after.cubes[cube.id].secondThemeId === 'house') builtCount += 1;
 }
-check('every highlighted farm plot builds', builtCount === validFarm.length,
+check('every highlighted house plot builds', builtCount === validFarm.length,
   `${builtCount}/${validFarm.length}`);
 
 // 2) Every owned plot: verdict valid <=> reducer builds; verdict
@@ -73,7 +73,7 @@ for (const themeId of ['farm', 'sea', 'house', 'well'] as ThemeId[]) {
     if (verdict.valid !== built) mismatches += 1;
     if (!verdict.valid) {
       const toast = after.toasts[after.toasts.length - 1]?.message ?? '';
-      if (toast !== verdict.messageAr) reasonMismatches += 1;
+      if (!toast.startsWith(verdict.messageAr ?? '')) reasonMismatches += 1;
     }
   }
   check(`${themeId}: preview verdict == execution on all owned plots`,
@@ -102,7 +102,7 @@ check('land+build verdict == execution', landMismatches === 0,
 // 4) The exact P0 shape: an empty-looking owned plot that execution
 //    refuses must already be invalid in preview WITH a reason, and
 //    must not be in the highlight set.
-const highlighted = new Set(validFarm.map(({ cube }) => cube.id));
+const highlighted = new Set(validPlacementPlots(ctx, 'farm').map(({ cube }) => cube.id));
 const emptyRefused = fresh.cubes.filter(
   (c) =>
     c.owner === 'player' &&

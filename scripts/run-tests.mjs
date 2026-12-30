@@ -2807,6 +2807,7 @@ export const CURATED = [
   'tests/v33259-registry-3258-test.ts',
   'tests/v33260-pearl-decision-test.ts',
   'tests/v33261-registry-3260-test.ts',
+  'tests/v33262-build-placement-preview-time-test.ts',
   'tests/wage-floor-field-test.ts',
   'tests/world-demand-wage-test.ts',
   'tests/world-placement-test.ts',

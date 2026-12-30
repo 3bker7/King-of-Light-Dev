@@ -1,0 +1,15 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3262', Number(GAME_VERSION.replace('V3.',''))>=3262, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33262-build-placement-preview-time-test.ts'"));
+const canvas=readFileSync('src/components/WorldCanvas.tsx','utf8');
+const engine=readFileSync('src/world3d/WorldEngine.ts','utf8');
+const info=readFileSync('src/components/BuildingInfoCard.tsx','utf8');
+ok('no valid plot named plainly', canvas.includes('لا موضع صالح الآن — جرّب أرضًا أخرى'));
+ok('blue mark only when blue exists', canvas.includes("markKind === 'blue'"));
+ok('yellow mark only when yellow exists', canvas.includes("markKind === 'yellow'"));
+ok('build time instant on banner', canvas.includes('يبنى فورًا عند الوضع الناجح'));
+ok('build time instant on info card', info.includes('وقت البناء: فورًا عند الوضع'));
+ok('valid marks never depth-hidden', engine.includes('validPlotsMat') && engine.includes('depthTest: false'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);

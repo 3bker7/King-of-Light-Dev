@@ -488,9 +488,18 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(
                     )
                   : activeBridgeKind ? `انقر مكانًا لوضع ${BRIDGE_DEFS[activeBridgeKind].nameAr}` : ''}
                 {activeBuildTheme ? (
-                  <span className="block text-xs text-[#14524A]">أزرق: ابني هنا · أصفر: اشتري وابني</span>
+                  <span className="block text-xs text-[#14524A]">{markKind === 'blue' ? 'أزرق: ابني هنا' : markKind === 'yellow' ? 'أصفر: اشتري وابني' : 'لا موضع صالح الآن — جرّب أرضًا أخرى'}</span>
                 ) : (
                   <span className="block text-xs text-[#14524A]">{activeBridgeKind ? BRIDGE_DEFS[activeBridgeKind].descAr : ''}</span>
+                )}
+                {activeBuildTheme && (
+                  <span className="block text-xs text-[#14524A]">يبنى فورًا عند الوضع الناجح</span>
+                )}
+                {activeBuildTheme && (
+                  <span className="block text-xs text-[#14524A]">يبنى فورًا عند الوضع الناجح</span>
+                )}
+                {activeBuildTheme && (
+                  <span className="block text-xs text-[#14524A]">يبنى فورًا عند الوضع الناجح</span>
                 )}
                 {reserveRuleAr && (
                   <span className="block text-xs text-[#8A5F12]">

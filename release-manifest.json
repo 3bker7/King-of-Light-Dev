@@ -1,6 +1,6 @@
 {
- "version": "V3.3261",
- "digest": "abf4d1458032e6210cc524e4166c3f749e0f0ec767224144a5c0d0c6f96b910d",
+ "version": "V3.3262",
+ "digest": "b078b84f6d364aca408c7652d64f8e3db09bd292e7dbc7aaf707dabd5763ac29",
  "files": [
   {
    "path": "index.html",
@@ -994,8 +994,8 @@
   },
   {
    "path": "src/components/BuildingInfoCard.tsx",
-   "sha256": "1176743e3f172238495a7c2b0c7fdc3a45e71f6d4574f1f3c6de6892375fdcf9",
-   "size": 11893,
+   "sha256": "c80b94f5a1de5825f244d82d1f04c985132f8bcf988bee50eae968ed53e3aefa",
+   "size": 12265,
    "class": "src"
   },
   {
@@ -1174,8 +1174,8 @@
   },
   {
    "path": "src/components/WorldCanvas.tsx",
-   "sha256": "92b27c8828e04f9b9820b01c19d7d31fb4275ee38542813f4002bcc6d3b32aff",
-   "size": 20390,
+   "sha256": "bf55dd68a62314a365b125c676348e2df04f248dca0e5d8285f881a77cd62185",
+   "size": 21053,
    "class": "src"
   },
   {
@@ -2440,7 +2440,7 @@
   },
   {
    "path": "src/game/updateGuard.ts",
-   "sha256": "576644bfa818274a516d9fd9172d8897bb9e8eba46b8f290432844d7d4233cc0",
+   "sha256": "026e286163ec84d350812532e5f8aa31273558a5394ab0ae2111b11f5f76fdd3",
    "size": 15543,
    "class": "src"
   },
@@ -2650,8 +2650,8 @@
   },
   {
    "path": "src/world3d/WorldEngine.ts",
-   "sha256": "639c3ea749661eb6e0ec97bd6f652d1437298e9556be48584744ecfb859c0db1",
-   "size": 269200,
+   "sha256": "6cf0bfe72de8c83e01045c298ee1a593b61fff8b30cb75f70bc36080680057c7",
+   "size": 269224,
    "class": "src"
   },
   {

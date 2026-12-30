@@ -1368,9 +1368,10 @@ export class WorldEngine {
 
     const validPlotsMat = new THREE.MeshBasicMaterial({
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.95,
       side: THREE.DoubleSide,
       depthWrite: false,
+      depthTest: false,
       polygonOffset: true,
       polygonOffsetFactor: -3,
       polygonOffsetUnits: -3,
