@@ -7,7 +7,7 @@ import { createSeededRng } from '../src/game/rng';
 import { GAME_VERSION } from '../src/game/updateGuard';
 let pass=0,fail=0;const ok=(c:boolean,n:string,d='')=>{c?pass++:(fail++,console.log('FAIL',n,d));};
 ok(/^V3\.\d+$/.test(GAME_VERSION),'version stamp present',GAME_VERSION);
-ok(STRINGS.inspector.cubeTitle(7,9)==='أرض (صف 8، عمود 10)','coordinates named صف then عمود',STRINGS.inspector.cubeTitle(7,9));
+ok(!('cubeTitle' in STRINGS.inspector),'land never named by number (owner 12:16)'); // healed to V3.3333
 const T=Date.UTC(2026,11,16,12);const st:any=createFreshGameState(T,11,createSeededRng(11));
 const ctx={cubes:st.cubes,level:2 as const};
 const occupied=st.cubes.find((c:any)=>c.themeId==='house');

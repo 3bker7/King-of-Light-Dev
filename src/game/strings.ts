@@ -431,7 +431,7 @@ export const STRINGS = {
   inspector: {
     tabInfo: 'المملكة',
     tabBourse: 'البورصة',
-    cubeTitle: (row: number, col: number) => `أرض (صف ${row + 1}، عمود ${col + 1})`,
+    // owner 12:16: land named by use/owner (landDisplayNameAr), never land+number
     closeSelection: 'العودة للملخص',
     ownedSand: 'أرض مملوكة',
     ownedSandHint: 'اختر مبنى من قائمة البناء لوضعه هنا.',
