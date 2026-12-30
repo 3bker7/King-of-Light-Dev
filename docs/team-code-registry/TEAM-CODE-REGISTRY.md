@@ -256,3 +256,11 @@
 - V3.3258 sample w: wage-floor-field/world-placement curated green; wage-pressure/world/world2 named unlisted not promoted. Batch V3.3254-V3.3261: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
 
 - V3.3260 pearlDecision ذكاء مواطنين مدمج. Batch V3.3254-V3.3261: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
+
+- V3.3262 build sim: placement preview names blue/yellow/none, marks depth-visible, build time instant on banner/info. No owner closure without Ahmed phone.
+- V3.3263 build sim: existing search forty not twelve; menu details controlled button works. No owner closure without Ahmed phone.
+- V3.3264 build sim: price gold unit, unlock level always, textile cotton-or-flax inputs, plain texts, desktop icon labels. No owner closure without Ahmed phone.
+- V3.3265 farm remeasure after 660s cooldown moving 49.1 statue 18.6 overlap 13.1 frame 2.015 named 40/3; conversation cooldown 690s.
+- V3.3266 owner HUD departure name wraps two lines; night hemi ground warm lifted readable, noon unchanged. No owner closure without Ahmed phone.
+- V3.3267 coralDecision ذكاء مواطنين مدمج.
+- V3.3268 sample x: no literal x tests; xp curated green. Batch V3.3262-V3.3269: owner defects open (HUD menus/fonts, kingdoms black at night, map changed from originals) — no owner closure without Ahmed phone proof.
