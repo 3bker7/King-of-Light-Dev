@@ -326,7 +326,7 @@ export function SharedWorldOverlay({
                     </div>
                     {user.email && (
                       <div
-                        className="text-xs text-[#6F5C43] truncate"
+                        className="text-xs text-[#6F5C43] line-clamp-2 break-all"
                         dir="ltr"
                       >
                         {user.email}
