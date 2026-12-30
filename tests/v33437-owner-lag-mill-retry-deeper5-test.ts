@@ -4,5 +4,5 @@ let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.
 ok('version at least V3.3437', Number(GAME_VERSION.replace('V3.',''))>=3437, GAME_VERSION);
 ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33437-owner-lag-mill-retry-deeper5-test.ts'"));
 const src=readFileSync('src/world3d/peopleAgents.ts','utf8');
-ok('mill retry calmer against lag deeper5', src.includes('a.millTimer = crowdedEscape ? 0.3 : 2.8 + visualRandom() * 2.2;'));
+ok('mill retry calmer against lag deeper5', src.includes('a.millTimer = crowdedEscape ? 0.3 : 3.1 + visualRandom() * 2.4;'));
 console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
