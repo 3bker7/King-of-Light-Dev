@@ -83,7 +83,7 @@ export function MaterialRequirementsCard({
         ؟
       </summary>
       <div className="mt-1.5 space-y-1">
-        {view.linesAr.slice(0, 2).map((line) => (
+        {view.linesAr.slice(0, 1).map((line) => (
           <div key={line} className="text-xs font-semibold text-[#6F5528]">
             {line}
           </div>
