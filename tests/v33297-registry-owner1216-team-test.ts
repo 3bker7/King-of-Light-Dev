@@ -1,0 +1,11 @@
+import { GAME_VERSION } from '../src/game/updateGuard';
+import { readFileSync } from 'node:fs';
+let pass=0,fail=0; const ok=(n:string,c:boolean,d='')=>{c?pass++:fail++;console.log(`${c?'PASS':'FAIL'} ${n}${c?'':' '+d}`);};
+ok('version at least V3.3297', Number(GAME_VERSION.replace('V3.',''))>=3297, GAME_VERSION);
+ok('guard in curated', readFileSync('scripts/run-tests.mjs','utf8').includes("'tests/v33297-registry-owner1216-team-test.ts'"));
+const reg=readFileSync('docs/team-code-registry/TEAM-CODE-REGISTRY.md','utf8');
+ok('registry owner 1216 defects', reg.includes('Owner defects 2026-12-30 12:16'));
+ok('registry instinct merged pure hold wiring', reg.includes('merged pure V3.3296'));
+ok('registry gemini duplicate not merged', reg.includes('NOT merged'));
+ok('firebase parked alone recorded', reg.includes('no Firebase rules publish without Ahmed word, parked alone'));
+console.log(`\n${pass} pass, ${fail} FAIL`); if(fail)process.exit(1);
